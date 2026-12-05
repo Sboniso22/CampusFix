@@ -10,6 +10,10 @@
 *.userosscache
 *.sln.docstates
 *.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -87,6 +91,7 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 .artifacts/
+TestResults/
 
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt

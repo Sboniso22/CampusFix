@@ -1,0 +1,19 @@
+@model CampusFix.Web.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+
+<section class="privacy-page">
+    <div class="container site-container">
+        <div class="privacy-card error-card">
+            <p class="eyebrow justify-content-center">Request interrupted</p>
+            <h1>We couldn’t complete that request.</h1>
+            <p>The application encountered an unexpected problem. Please try again. The request reference may help diagnose the issue.</p>
+            @if (Model.ShowRequestId)
+            {
+                <p class="small">Request reference: <code>@Model.RequestId</code></p>
+            }
+            <a class="button-primary" asp-controller="Home" asp-action="Index">Return to overview</a>
+        </div>
+    </div>
+</section>

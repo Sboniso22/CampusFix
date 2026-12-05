@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8fb" />
+    <title>@ViewData["Title"] · CampusFix</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+            <div class="container site-container">
+                <a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index" aria-label="CampusFix home">
+                    <span class="brand-mark" aria-hidden="true">C</span>
+                    <span>Campus<span class="brand-accent">Fix</span><small>Infrastructure care</small></span>
+                </a>
+                <button class="navbar-toggler" type="button" aria-controls="primaryNavigation" aria-expanded="false" aria-label="Toggle navigation" hidden>
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse" id="primaryNavigation">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        <li class="nav-item"><a class="nav-link active" asp-controller="Home" asp-action="Index" aria-current="page">Overview</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#approach">Our approach</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                        <li class="nav-item ms-lg-2"><a class="nav-health" href="/health"><span aria-hidden="true" class="health-mark">↗</span> Health check</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container site-container footer-content">
+            <a class="footer-brand" asp-controller="Home" asp-action="Index">Campus<span class="brand-accent">Fix</span></a>
+            <p>Infrastructure management, designed for clarity and accountability.</p>
+            <a asp-controller="Home" asp-action="Privacy">Privacy information</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
