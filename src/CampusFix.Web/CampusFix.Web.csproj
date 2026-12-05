@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>CampusFix-Web-LocalDevelopment</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CampusFix.Application\CampusFix.Application.csproj" />
+    <ProjectReference Include="..\CampusFix.Infrastructure\CampusFix.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
