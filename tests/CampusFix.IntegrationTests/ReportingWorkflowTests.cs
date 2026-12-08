@@ -11,7 +11,7 @@ public sealed class ReportingWorkflowTests(ReportingWebApplicationFactory factor
     {
         using var reporter = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
         await factory.InitializeDatabaseAsync();
-        await SignInAsync(reporter, "reporter@example.test");
+        await SignInAsync(reporter, TestData.Reporter);
         using var formResponse = await reporter.GetAsync("/Reports/Create");
         Assert.Equal(HttpStatusCode.OK, formResponse.StatusCode);
         var fields = await ReadFormAsync(formResponse);
@@ -37,7 +37,7 @@ public sealed class ReportingWorkflowTests(ReportingWebApplicationFactory factor
         Assert.Contains("Synthetic test building", mineHtml);
 
         using var other = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
-        await SignInAsync(other, "other@example.test");
+        await SignInAsync(other, TestData.Other);
         string reportId = Regex.Match(confirmationHtml, @"/Reports/Details/(\d+)").Groups[1].Value;
         Assert.False(string.IsNullOrEmpty(reportId));
         using var details = await reporter.GetAsync($"/Reports/Details/{reportId}");
@@ -85,7 +85,7 @@ public sealed class ReportValidationTests(ReportingWebApplicationFactory factory
             AllowAutoRedirect = false
         });
         await factory.InitializeDatabaseAsync();
-        await ReportingWorkflowTests.SignInAsync(client, "reporter@example.test");
+        await ReportingWorkflowTests.SignInAsync(client, TestData.Reporter);
         using var page = await client.GetAsync("/Reports/Create");
         var fields = await ReportingWorkflowTests.ReadFormAsync(page);
         fields["Description"] = "";

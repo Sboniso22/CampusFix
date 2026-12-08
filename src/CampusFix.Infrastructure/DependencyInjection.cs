@@ -1,7 +1,9 @@
 using CampusFix.Application.Reporting;
+using CampusFix.Application.Triage;
 using CampusFix.Infrastructure.Identity;
 using CampusFix.Infrastructure.Persistence;
 using CampusFix.Infrastructure.Reporting;
+using CampusFix.Infrastructure.Triage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -50,6 +52,7 @@ public static class DependencyInjection
             options.AccessDeniedPath = "/Account/AccessDenied";
         });
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<ITriageService, TriageService>();
 
         return services;
     }

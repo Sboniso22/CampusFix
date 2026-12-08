@@ -40,3 +40,8 @@ CampusFix.Application     CampusFix.Infrastructure
        ↑                         ↑
        └──────── CampusFix.Web ───┘
 ```
+# M6 triage
+
+Infrastructure implements the triage use cases behind `ITriageService`; the MVC controller handles HTTP, model validation and feedback. The Domain owns review, priority and assignment records plus report-to-issue invariants. `FaultReport` and `MaintenanceIssue` are separate concepts: reports remain reporter-owned submissions, and a maintenance issue can explicitly group multiple reports. Reviewer and administrator policies protect operational triage routes; only active `Technician` accounts are assignment targets. See [ADR 0004](../decisions/0004-triage-and-issue-linking.md).
+
+Related-report suggestions are deterministic advisory signals (location, category and shared description terms). Human decisions and reasoned audit records are persisted; no automatic rejection or merging occurs. Assignment, priority, status, and link changes use app-managed concurrency tokens and persistence in the existing modular monolith.

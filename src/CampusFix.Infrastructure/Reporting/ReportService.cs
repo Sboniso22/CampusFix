@@ -1,4 +1,5 @@
 using CampusFix.Application.Reporting;
+using CampusFix.Application.Triage;
 using CampusFix.Domain.Reporting;
 using CampusFix.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -150,6 +151,7 @@ public sealed class ReportService(CampusFixDbContext db, TimeProvider clock) : I
     private static string GetCurrentStatus(FaultReport report) =>
         report.StatusHistory
             .OrderByDescending(item => item.ChangedAtUtc)
+            .ThenByDescending(item => item.Id)
             .Select(item => item.Status.ToString())
             .FirstOrDefault() ?? "Unknown";
 
@@ -169,6 +171,7 @@ public sealed class ReportService(CampusFixDbContext db, TimeProvider clock) : I
             GetCurrentStatus(report),
             report.StatusHistory
                 .OrderBy(item => item.ChangedAtUtc)
+                .ThenBy(item => item.Id)
                 .Select(item => new ReportStatusItem(
                     item.Status.ToString(),
                     item.ChangedAtUtc,
@@ -228,9 +231,12 @@ public static class DevelopmentSeed
         await db.SaveChangesAsync(cancellationToken);
 
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        if (!await roles.RoleExistsAsync("Administrator"))
+        foreach (string roleName in new[] { TriageRoles.Administrator, TriageRoles.Reviewer, TriageRoles.Technician })
         {
-            await roles.CreateAsync(new IdentityRole("Administrator"));
+            if (!await roles.RoleExistsAsync(roleName))
+            {
+                await roles.CreateAsync(new IdentityRole(roleName));
+            }
         }
     }
 }

@@ -1,0 +1,125 @@
+@model CampusFix.Web.Models.Triage.TriageReportViewModel
+@{
+    ViewData["Title"] = "Review report";
+    var report = Model.Item.Report;
+}
+<section class="page-section">
+    <div class="container site-container">
+        <a class="small" asp-action="Index">← Back to triage queue</a>
+        @if (TempData["TriageMessage"] is string message) { <div class="alert alert-success mt-3" role="status">@message</div> }
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mt-3" role="alert"></div>
+        <div class="d-flex flex-wrap justify-content-between gap-3 mt-3 mb-4">
+            <div><p class="eyebrow">Report review</p><h1 class="display-6 fw-semibold">@report.Reference</h1><p class="text-secondary mb-0">Current status: <strong>@report.CurrentStatus</strong></p></div>
+            @if (Model.Item.IssueId is long issueId) { <a class="btn btn-outline-primary align-self-start" asp-action="Issue" asp-route-id="@issueId">Open @Model.Item.IssueReference</a> }
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <section class="card card-body mb-4" aria-labelledby="report-heading">
+                    <h2 id="report-heading" class="h4">Submitted report</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Campus</dt><dd class="col-sm-8">@report.CampusName</dd>
+                        <dt class="col-sm-4">Location</dt><dd class="col-sm-8">@report.LocationName</dd>
+                        <dt class="col-sm-4">Category</dt><dd class="col-sm-8">@report.CategoryName</dd>
+                        <dt class="col-sm-4">Submitted (UTC)</dt><dd class="col-sm-8"><time datetime="@report.SubmittedAtUtc.ToString("O")">@report.SubmittedAtUtc.ToString("yyyy-MM-dd HH:mm")</time></dd>
+                        <dt class="col-sm-4">Description</dt><dd class="col-sm-8 text-break">@report.Description</dd>
+                    </dl>
+                </section>
+                <section class="card card-body mb-4" aria-labelledby="matches-heading">
+                    <h2 id="matches-heading" class="h4">Potentially related reports</h2>
+                    <p class="text-secondary">Suggestions use same location, category and shared description terms. They are advisory; review and decide manually.</p>
+                    @if (Model.Item.Candidates.Count == 0)
+                    {
+                        <p class="mb-0">No unresolved candidates match the current rules.</p>
+                    }
+                    else
+                    {
+                        <div class="d-grid gap-3">
+                        @foreach (var candidate in Model.Item.Candidates)
+                        {
+                            <article class="border rounded p-3">
+                                <h3 class="h6"><a asp-action="Details" asp-route-id="@candidate.ReportId">@candidate.Reference</a> <span class="fw-normal text-secondary">· @candidate.Status</span></h3>
+                                <p class="mb-1">@candidate.Location · @candidate.Category</p>
+                                <ul class="small text-secondary mb-3">@foreach (var signal in candidate.MatchingSignals) { <li>@signal</li> }</ul>
+                                @if (candidate.IssueId is long candidateIssueId)
+                                {
+                                    <p class="small">Already linked to <a asp-action="Issue" asp-route-id="@candidateIssueId">@candidate.IssueReference</a>.</p>
+                                }
+                                <form asp-action="MarkUnrelated" method="post" class="row g-2 align-items-end">
+                                    <input type="hidden" name="ReportId" value="@report.Id" />
+                                    <input type="hidden" name="CandidateReportId" value="@candidate.ReportId" />
+                                    <div class="col-12 col-md-9"><label class="form-label" for="reason-@candidate.ReportId">Why are these reports unrelated?</label><input class="form-control" id="reason-@candidate.ReportId" name="Reason" required minlength="5" maxlength="1000" /></div>
+                                    <div class="col-12 col-md-3"><button class="btn btn-outline-secondary w-100" type="submit">Mark unrelated</button></div>
+                                </form>
+                            </article>
+                        }
+                        </div>
+                    }
+                </section>
+                <section class="card card-body mb-4" aria-labelledby="review-heading">
+                    <h2 id="review-heading" class="h4">Record review outcome</h2>
+                    <form asp-action="Review" method="post">
+                        <input type="hidden" name="ReportId" value="@report.Id" />
+                        <div class="mb-3"><label class="form-label" for="Outcome">Outcome</label><select class="form-select" id="Outcome" name="Outcome" asp-items="Model.Outcomes" required><option value="">Choose an outcome</option></select></div>
+                        <div class="mb-3"><label class="form-label" for="ReviewReason">Reason / review notes</label><textarea class="form-control" id="ReviewReason" name="Reason" rows="3" minlength="5" maxlength="1000" required></textarea></div>
+                        <button class="btn btn-primary" type="submit">Save review</button>
+                    </form>
+                </section>
+                @if (Model.Item.IssueId is null)
+                {
+                    <section class="card card-body mb-4" aria-labelledby="link-heading">
+                        <h2 id="link-heading" class="h4">Link to an existing maintenance issue</h2>
+                        @if (Model.Issues.Count == 0) { <p class="text-secondary">There are no issues yet. Create one below to begin grouping related reports.</p> }
+                        else
+                        {
+                            <form asp-action="LinkReport" method="post">
+                                <input type="hidden" name="ReportId" value="@report.Id" />
+                                <div class="mb-3"><label class="form-label" for="IssueId">Maintenance issue</label><select class="form-select" id="IssueId" name="IssueId" asp-items="Model.Issues" required><option value="">Choose an issue</option></select></div>
+                                <div class="mb-3"><label class="form-label" for="LinkReason">Why does this report belong to this issue?</label><textarea class="form-control" id="LinkReason" name="Reason" rows="2" minlength="5" maxlength="1000" required></textarea></div>
+                                <button class="btn btn-outline-primary" type="submit">Confirm link</button>
+                            </form>
+                        }
+                    </section>
+                    <section class="card card-body mb-4" aria-labelledby="create-issue-heading">
+                        <h2 id="create-issue-heading" class="h4">Create a maintenance issue</h2>
+                        <form asp-action="CreateIssue" method="post">
+                            <input type="hidden" name="ReportId" value="@report.Id" />
+                            <div class="mb-3"><label class="form-label" for="Title">Issue title</label><input class="form-control" id="Title" name="Title" minlength="5" maxlength="180" required /></div>
+                            <div class="mb-3"><label class="form-label" for="PriorityCode">Priority</label><select class="form-select" id="PriorityCode" name="PriorityCode" asp-items="Model.Priorities" required><option value="">Choose a priority</option></select></div>
+                            <p class="small text-secondary">Priority guidance is a configurable prototype, not an approved DUT taxonomy or response-time commitment.</p>
+                            <div class="mb-3"><label class="form-label" for="CreateReason">Reason for issue and priority</label><textarea class="form-control" id="CreateReason" name="Reason" rows="2" minlength="5" maxlength="1000" required></textarea></div>
+                            <button class="btn btn-primary" type="submit">Create issue and link report</button>
+                        </form>
+                    </section>
+                }
+                else
+                {
+                    <section class="card card-body mb-4"><h2 class="h4">Linked maintenance issue</h2><p class="mb-0"><a asp-action="Issue" asp-route-id="@Model.Item.IssueId">@Model.Item.IssueReference</a> · @(Model.Item.PriorityLabel ?? "Priority not configured") · @(Model.Item.CurrentAssignee ?? "Unassigned")</p></section>
+                }
+            </div>
+            <aside class="col-12 col-lg-5">
+                <section class="card card-body mb-4" aria-labelledby="history-heading">
+                    <h2 id="history-heading" class="h4">Status history</h2>
+                    <ol class="mb-0">
+                    @foreach (var history in report.History)
+                    {
+                        <li class="mb-2"><strong>@history.Status</strong><br /><time datetime="@history.ChangedAtUtc.ToString("O")">@history.ChangedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</time>@if (!string.IsNullOrWhiteSpace(history.Note)) { <p class="mb-0 text-secondary">@history.Note</p> }</li>
+                    }
+                    </ol>
+                </section>
+                <section class="card card-body" aria-labelledby="reviews-heading">
+                    <h2 id="reviews-heading" class="h4">Review record</h2>
+                    @if (Model.Item.Reviews.Count == 0) { <p class="mb-0">No triage review has been recorded.</p> }
+                    else
+                    {
+                        <ol class="mb-0">
+                        @foreach (var review in Model.Item.Reviews)
+                        {
+                            <li class="mb-3"><strong>@review.Outcome</strong><br />@review.Reason<br /><span class="small text-secondary">@review.Reviewer · @review.ReviewedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</span></li>
+                        }
+                        </ol>
+                    }
+                </section>
+            </aside>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,58 @@
+@model CampusFix.Web.Models.Triage.TriageIndexViewModel
+@using CampusFix.Domain.Reporting
+@{
+    ViewData["Title"] = "Triage queue";
+}
+<section class="page-section">
+    <div class="container site-container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <p class="eyebrow">Operations · M6</p>
+                <h1 class="display-5 fw-semibold">Triage queue</h1>
+                <p class="text-secondary mb-0">Review submitted reports, compare candidate matches, and create or link operational issues.</p>
+            </div>
+            <span class="badge text-bg-light">Showing up to 250 recent reports</span>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <form method="get" asp-action="Index" class="card card-body mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label" for="campusId">Campus</label><select class="form-select" id="campusId" name="campusId"><option value="">All campuses</option>@foreach (var item in Model.Campuses) { <option value="@item.Value" selected="@item.Selected">@item.Text</option> }</select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label" for="categoryId">Fault category</label><select class="form-select" id="categoryId" name="categoryId"><option value="">All categories</option>@foreach (var item in Model.Categories) { <option value="@item.Value" selected="@item.Selected">@item.Text</option> }</select></div>
+                <div class="col-12 col-sm-6 col-lg-2"><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">All statuses</option>@foreach (var item in Model.Statuses) { <option value="@item.Value" selected="@item.Selected">@item.Text</option> }</select></div>
+                <div class="col-12 col-sm-6 col-lg-2"><label class="form-label" for="priorityCode">Priority</label><select class="form-select" id="priorityCode" name="priorityCode"><option value="">All priorities</option>@foreach (var item in Model.Priorities) { <option value="@item.Value" selected="@item.Selected">@item.Text</option> }</select></div>
+                <div class="col-12 col-lg-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit">Apply filters</button><a class="btn btn-outline-secondary" asp-action="Index">Clear</a></div>
+            </div>
+        </form>
+        @if (Model.Items.Count == 0)
+        {
+            <div class="card card-body text-center py-5">
+                <h2 class="h4">No reports match these filters</h2>
+                <p class="text-secondary mb-0">New authenticated fault reports will appear here for authorised triage reviewers.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive card">
+                <table class="table table-hover align-middle mb-0">
+                    <caption class="visually-hidden">Fault reports available to triage reviewers</caption>
+                    <thead><tr><th scope="col">Reference</th><th scope="col">Campus / location</th><th scope="col">Category</th><th scope="col">Submitted (UTC)</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Current owner</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <th scope="row"><a asp-action="Details" asp-route-id="@item.ReportId">@item.Reference</a></th>
+                            <td>@item.Campus<br /><span class="text-secondary">@item.Location</span></td>
+                            <td>@item.Category</td>
+                            <td><time datetime="@item.SubmittedAtUtc.ToString("O")">@item.SubmittedAtUtc.ToString("yyyy-MM-dd HH:mm")</time></td>
+                            <td><span class="badge text-bg-light">@item.Status</span></td>
+                            <td>@(item.PriorityLabel ?? "—")</td>
+                            <td>@(item.CurrentAssignee ?? "Unassigned")</td>
+                            <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.ReportId">Review</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

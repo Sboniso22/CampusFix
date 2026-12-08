@@ -55,9 +55,9 @@ dotnet run --project src/CampusFix.Web/CampusFix.Web.csproj
 
 Open the local URL printed by ASP.NET Core. The HTTP and HTTPS launch profiles are in `src/CampusFix.Web/Properties/launchSettings.json`.
 
-### M5 reporting preview
+### Reporting and triage preview
 
-M5 adds local ASP.NET Core Identity sign-in, authenticated fault submission, private report history and detail pages. In Development, create a local account at `/Account/Register`; registration is not enabled outside Development and is not DUT authentication. The report form uses clearly labelled synthetic campus/location/category records. They are not a verified or approved DUT directory.
+M5 adds local ASP.NET Core Identity sign-in, authenticated fault submission, private report history and detail pages. M6 adds a protected reviewer queue, human review, transparent related-report suggestions, explicit maintenance issue links, priority and auditable assignment/reassignment. In Development, create a local account at `/Account/Register`; registration is not enabled outside Development and is not DUT authentication. Reviewer and technician roles must be explicitly granted by an administrator; registration does not grant operational roles. The report form uses clearly labelled synthetic campus/location/category records. They are not a verified or approved DUT directory.
 
 Configure a local SQL Server connection using User Secrets as described below. Apply schema changes and initialise synthetic reference data from the repository root:
 
@@ -66,7 +66,7 @@ dotnet ef database update --project src/CampusFix.Infrastructure --startup-proje
 dotnet run --project src/CampusFix.Web -- --seed-development-data
 ```
 
-The seed command is Development-only, idempotent and creates no sample reports or accounts. No runtime development accounts or credentials are seeded or committed; automated tests use ephemeral test-only accounts. Sign up locally in the browser. A working SQL Server connection is required for migration and seed commands, and for report operations.
+The seed command is Development-only, idempotent and creates no sample reports or accounts. It creates role definitions but grants no operational role to any account. No runtime development accounts or credentials are seeded or committed; automated tests use ephemeral test-only accounts. Sign up locally in the browser. A working SQL Server connection is required for migration and seed commands, and for report/triage operations. See [M6 triage](docs/milestones/M6-triage.md) for the current prototype workflow and permission setup.
 
 ### SQL Server configuration
 
@@ -78,7 +78,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVE
 
 For SQL authentication, place the username and password only in user secrets or a deployment secret store. Do not put real credentials in `appsettings*.json` or source control. Production deployments must use a trusted SQL Server TLS certificate and configure `AllowedHosts` for their actual host names.
 
-M5 includes EF migrations for Identity and reporting tables. Install the EF CLI tool matching the repository's EF Core 9 package version to create or inspect later migrations:
+EF migrations include Identity, reporting and triage tables. Install the EF CLI tool matching the repository's EF Core 9 package version to create or inspect later migrations:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 9.0.23
@@ -101,7 +101,7 @@ More detail: [security](docs/security/baseline.md), [deployment](docs/deployment
 
 ## Testing and CI
 
-`CampusFix.UnitTests` covers report references, initial status history, persistence, uniqueness, UTC handling, catalogue enforcement and owner scoping using SQLite. `CampusFix.IntegrationTests` exercises health, responsive entry page, security headers, authentication, antiforgery, report submission, confirmation, own-report access and cross-user denial. Run `dotnet test CampusFix.sln`. SQLite tests provide repeatable application-level persistence coverage; SQL Server-specific schema application still requires an available SQL Server.
+`CampusFix.UnitTests` covers report references, initial status history, persistence, uniqueness, UTC handling, catalogue enforcement and owner scoping using SQLite. `CampusFix.IntegrationTests` covers reporting and triage flows, including role authorization, candidate decisions, linking, assignment, concurrency and antiforgery. Run `dotnet test CampusFix.sln`. SQLite tests provide repeatable application-level persistence coverage; SQL Server compatibility requires a separate SQL Server migration/workflow verification.
 
 `.github/workflows/ci.yml` restores, builds and tests on pushes to `main` and feature branches and on pull requests to `main`. GitHub Actions availability and included minutes depend on repository visibility and account plan; check current [GitHub Actions billing guidance](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for private-repository usage.
 
@@ -119,11 +119,11 @@ Stage, commit and push only after reviewing the changes. Open a Pull Request, in
 
 ## Current development status
 
-M5 implements fault reporting, local development accounts, report ownership, status history, reference/catalog data and SQL Server migrations. Maintenance triage, work-item grouping, external identity, APIs, file storage, email delivery and operational dashboards are not implemented.
+M5 reporting and the M6 triage MVP are implemented on the current feature branch for review. M6 introduces MaintenanceIssue as a separate operational work item that can link multiple FaultReports. Technician activity workflows, team management, external identity, attachment storage, email delivery and operational dashboards are not implemented.
 
 ## Known limitations
 
-- SQL Server Express migration and reporting verification passed on the isolated `CampusFix_M5_Verification` development database. The automated relational suite uses SQLite and is reported separately. The native browser UI and responsive walkthrough remain outstanding; see [M5 verification evidence](docs/milestones/M5-reporting-mvp.md).
+- M5 SQL Server Express migration and reporting verification passed on the isolated `CampusFix_M5_Verification` development database. The M5 native browser visual walkthrough remains outstanding; see [M5 verification evidence](docs/milestones/M5-reporting-mvp.md). M6 SQL Server and UI verification evidence is recorded in [the M6 milestone](docs/milestones/M6-triage.md).
 - Attachments are deferred because no private file storage, scanning or retrieval boundary exists. No upload endpoint is exposed.
 - The first privacy notice is an implementation-stage statement, not an institutionally approved privacy policy.
 - Hosting, backups, monitoring, identity, authorisation, retention and incident response need deployment-specific decisions before operational use.

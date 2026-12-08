@@ -27,6 +27,10 @@
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Mine">My reports</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Create">Report a fault</a></li>
+                            @if (User.IsInRole("TriageReviewer") || User.IsInRole("Administrator"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Triage" asp-action="Index">Triage queue</a></li>
+                            }
                             <li class="nav-item"><form asp-controller="Account" asp-action="Logout" method="post"><button class="nav-link border-0 bg-transparent" type="submit">Sign out</button></form></li>
                         }
                         else

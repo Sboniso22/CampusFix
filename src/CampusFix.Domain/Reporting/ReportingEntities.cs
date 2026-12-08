@@ -77,7 +77,9 @@ public sealed class FaultCategory : IAuditableEntity
 
 public enum ReportStatus
 {
-    Submitted = 1
+    Submitted = 1,
+    Triaged = 2,
+    LinkedToIssue = 3
 }
 
 public sealed class FaultReport : IAuditableEntity
@@ -100,6 +102,7 @@ public sealed class FaultReport : IAuditableEntity
         FaultCategoryId = faultCategoryId;
         Description = description;
         SubmittedAtUtc = submittedAtUtc.ToUniversalTime();
+        ConcurrencyToken = Guid.NewGuid();
     }
 
     public long Id { get; private set; }
@@ -113,12 +116,64 @@ public sealed class FaultReport : IAuditableEntity
     public FaultCategory FaultCategory { get; private set; } = null!;
     public string Description { get; private set; } = "";
     public DateTimeOffset SubmittedAtUtc { get; private set; }
+    public Guid ConcurrencyToken { get; private set; }
     public ICollection<ReportStatusHistory> StatusHistory { get; private set; } = new List<ReportStatusHistory>();
+    public ICollection<TriageReview> TriageReviews { get; private set; } = new List<TriageReview>();
+    public ICollection<MaintenanceIssueReportLink> IssueLinks { get; private set; } = new List<MaintenanceIssueReportLink>();
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset? UpdatedAtUtc { get; set; }
 
     public void AddInitialStatus(DateTimeOffset atUtc) =>
         StatusHistory.Add(new ReportStatusHistory(this, ReportStatus.Submitted, atUtc, ReporterId));
+
+    public void RecordTriageReview(
+        TriageReviewOutcome outcome,
+        string reason,
+        string reviewerId,
+        DateTimeOffset reviewedAtUtc)
+    {
+        if (CurrentStatus() == ReportStatus.LinkedToIssue)
+        {
+            throw new InvalidOperationException("A report linked to a maintenance issue cannot be reviewed again.");
+        }
+
+        TriageReviews.Add(new TriageReview(this, outcome, reason, reviewerId, reviewedAtUtc));
+        if (CurrentStatus() != ReportStatus.Triaged)
+        {
+            StatusHistory.Add(new ReportStatusHistory(this, ReportStatus.Triaged, reviewedAtUtc, reviewerId, reason));
+        }
+
+        ConcurrencyToken = Guid.NewGuid();
+    }
+
+    public void LinkToMaintenanceIssue(
+        MaintenanceIssue issue,
+        string reason,
+        string actorId,
+        DateTimeOffset linkedAtUtc)
+    {
+        if (IssueLinks.Count != 0 || CurrentStatus() == ReportStatus.LinkedToIssue)
+        {
+            throw new InvalidOperationException("This report is already linked to a maintenance issue.");
+        }
+
+        IssueLinks.Add(new MaintenanceIssueReportLink(issue, this, actorId, linkedAtUtc, reason));
+        TriageReviews.Add(new TriageReview(this, TriageReviewOutcome.LinkedToIssue, reason, actorId, linkedAtUtc));
+        StatusHistory.Add(new ReportStatusHistory(this, ReportStatus.LinkedToIssue, linkedAtUtc, actorId, reason));
+        ConcurrencyToken = Guid.NewGuid();
+    }
+
+    public void RecordUnrelatedCandidate(string reason, string reviewerId, DateTimeOffset decidedAtUtc)
+    {
+        TriageReviews.Add(new TriageReview(this, TriageReviewOutcome.CandidateMarkedUnrelated, reason, reviewerId, decidedAtUtc));
+        ConcurrencyToken = Guid.NewGuid();
+    }
+
+    private ReportStatus CurrentStatus() => StatusHistory
+        .OrderByDescending(item => item.ChangedAtUtc)
+        .ThenByDescending(item => item.Id)
+        .Select(item => item.Status)
+        .FirstOrDefault();
 }
 
 public sealed class ReportStatusHistory
@@ -129,12 +184,14 @@ public sealed class ReportStatusHistory
         FaultReport report,
         ReportStatus status,
         DateTimeOffset changedAtUtc,
-        string changedByUserId)
+        string changedByUserId,
+        string? note = null)
     {
         FaultReport = report;
         Status = status;
         ChangedAtUtc = changedAtUtc.ToUniversalTime();
         ChangedByUserId = changedByUserId;
+        Note = note;
     }
 
     public long Id { get; private set; }

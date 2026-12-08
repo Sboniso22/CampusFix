@@ -29,6 +29,12 @@ The `M5ReportingMvp` migration is in Infrastructure. Generate future migrations 
 
 Development reference data uses synthetic names and `IsDevelopmentSample`; it is added by `--seed-development-data` only in the Development environment. No sample reports or test accounts are seeded.
 
+## M6 triage lifecycle
+
+`MaintenanceIssue` is a distinct operational work item and may have several explicit `MaintenanceIssueReportLink` records; a report can link to at most one issue. `TriageReview`, `IssuePriorityHistory` and `IssueAssignmentHistory` retain actor, reason and UTC time. `UnrelatedReportDecision` stores each normalized report pair once. Report and issue workflow entities use application-managed concurrency tokens. Foreign-key deletion is restrictive so ordinary deletes cannot erase audit history. Priority values remain configurable prototype values, not an approved taxonomy. Assignment supports individual Technician-role accounts; there is no team model.
+
+Migration `20261208202340_M6Triage` creates the M6 schema. SQL Server runtime verification and SQLite test results are reported separately in the M6 milestone and PR evidence.
+
 ## Proposed future model areas (not implemented)
 
 Requirements discovery may call for concepts covering infrastructure locations, reports, classification, status history, ownership/assignment, communications, attachments, identity references, and audit history. These are discussion topics only. Avoid denormalized status copies and broad personal-data duplication until operational reporting, retention, and access rules are agreed.

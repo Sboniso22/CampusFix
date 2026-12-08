@@ -1,0 +1,83 @@
+@model CampusFix.Web.Models.Triage.TriageIssueViewModel
+@{
+    ViewData["Title"] = "Maintenance issue";
+    var issue = Model.Item;
+}
+<section class="page-section">
+    <div class="container site-container">
+        <a class="small" asp-action="Index">← Back to triage queue</a>
+        @if (TempData["TriageMessage"] is string message) { <div class="alert alert-success mt-3" role="status">@message</div> }
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mt-3" role="alert"></div>
+        <div class="mt-3 mb-4"><p class="eyebrow">Maintenance issue</p><h1 class="display-6 fw-semibold">@issue.Reference</h1><p class="lead">@issue.Title</p><p class="text-secondary">Created by @issue.CreatedBy on @issue.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</p></div>
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <section class="card card-body mb-4" aria-labelledby="reports-heading">
+                    <h2 class="h4" id="reports-heading">Linked reports (@issue.Reports.Count)</h2>
+                    @if (issue.Reports.Count == 0) { <p class="mb-0">No reports are linked to this issue.</p> }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                        @foreach (var report in issue.Reports)
+                        {
+                            <li class="list-group-item px-0"><a asp-action="Details" asp-route-id="@report.ReportId">@report.Reference</a> · @report.Location · @report.Category · @report.SubmittedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</li>
+                        }
+                        </ul>
+                    }
+                </section>
+                <section class="card card-body mb-4" aria-labelledby="priority-history-heading">
+                    <h2 class="h4" id="priority-history-heading">Priority history</h2>
+                    <p><strong>Current priority:</strong> @issue.PriorityLabel</p>
+                    <p class="text-secondary">@issue.PriorityGuidance</p>
+                    <p class="small text-secondary">Prototype priority guidance only; no DUT approval or response-time commitment is implied.</p>
+                    <ol class="mb-0">
+                    @foreach (var item in issue.PriorityHistory)
+                    {
+                        <li class="mb-2">@(item.PreviousPriority ?? "Initial") → @item.NewPriority · @item.ChangedBy<br />@item.Reason <span class="small text-secondary">· @item.ChangedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</span></li>
+                    }
+                    </ol>
+                </section>
+                <section class="card card-body" aria-labelledby="assignment-history-heading">
+                    <h2 class="h4" id="assignment-history-heading">Assignment history</h2>
+                    @if (issue.AssignmentHistory.Count == 0) { <p class="mb-0">No technician is assigned yet.</p> }
+                    else
+                    {
+                        <ol class="mb-0">
+                        @foreach (var item in issue.AssignmentHistory)
+                        {
+                            <li class="mb-2">@(item.PreviousTechnician ?? "Unassigned") → @item.NewTechnician · recorded by @item.AssignedBy<br />@item.Reason <span class="small text-secondary">· @item.AssignedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</span></li>
+                        }
+                        </ol>
+                    }
+                </section>
+            </div>
+            <aside class="col-12 col-lg-5">
+                <section class="card card-body mb-4" aria-labelledby="priority-heading">
+                    <h2 class="h4" id="priority-heading">Set priority</h2>
+                    <form asp-action="SetPriority" method="post">
+                        <input type="hidden" name="IssueId" value="@issue.Id" />
+                        <div class="mb-3"><label class="form-label" for="PriorityCode">Priority</label><select class="form-select" id="PriorityCode" name="PriorityCode" asp-items="Model.Priorities" required></select></div>
+                        <div class="mb-3"><label class="form-label" for="PriorityReason">Reason</label><textarea class="form-control" id="PriorityReason" name="Reason" rows="2" minlength="5" maxlength="1000" required></textarea></div>
+                        <button class="btn btn-outline-primary" type="submit">Save priority</button>
+                    </form>
+                </section>
+                <section class="card card-body" aria-labelledby="assign-heading">
+                    <h2 class="h4" id="assign-heading">@(issue.CurrentAssignee is null ? "Assign technician" : "Reassign technician")</h2>
+                    <p><strong>Current owner:</strong> @(issue.CurrentAssignee ?? "Unassigned")</p>
+                    @if (Model.Technicians.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">No eligible Technician accounts are available. An administrator must assign the Technician role through the approved account-provisioning process.</p>
+                    }
+                    else
+                    {
+                        <form asp-action="Assign" method="post">
+                            <input type="hidden" name="IssueId" value="@issue.Id" />
+                            <div class="mb-3"><label class="form-label" for="TechnicianId">Technician</label><select class="form-select" id="TechnicianId" name="TechnicianId" asp-items="Model.Technicians" required><option value="">Choose a technician</option></select></div>
+                            <div class="mb-3"><label class="form-label" for="AssignmentReason">Assignment / reassignment reason</label><textarea class="form-control" id="AssignmentReason" name="Reason" rows="2" minlength="5" maxlength="1000" required></textarea></div>
+                            <button class="btn btn-primary" type="submit">Save assignment</button>
+                        </form>
+                    }
+                </section>
+            </aside>
+        </div>
+    </div>
+</section>

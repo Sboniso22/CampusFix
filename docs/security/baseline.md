@@ -40,3 +40,10 @@ Do not log passwords, tokens, full connection strings, uploaded file contents or
 ## Review rule
 
 Security controls must be tested in the deployed topology. A successful local build does not prove secure deployment or institutional compliance.
+# M6 triage access
+
+Operational queue, report review and issue-management routes require the `TriageReviewer` or `Administrator` policy. Ordinary registered users receive neither role. Assignment targets must be active accounts in the `Technician` role; the browser cannot supply reviewer/assignment actor identity. Unsafe requests retain antiforgery validation. Ownership checks on reporter-facing report routes remain in force after triage.
+
+Review, link/unrelated decisions, priority changes and assignment changes persist the authenticated actor and server UTC time. Restrictive foreign keys and app-managed concurrency tokens protect audit and workflow consistency. Related-report signals are visible to authorized reviewers only. They never make automated decisions. Development role seeding creates role definitions only and does not grant them to users.
+
+Priority settings are prototype configuration, not institutional approval. The app does not claim DUT approval or POPIA compliance; privacy assessment, retention policy, official identity integration, secure attachments and operational approvals remain outstanding.

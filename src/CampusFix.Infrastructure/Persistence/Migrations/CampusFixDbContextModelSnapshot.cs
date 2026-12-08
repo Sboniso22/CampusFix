@@ -104,6 +104,10 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
                     b.Property<int>("CampusId")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -148,6 +152,94 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
                     b.ToTable("FaultReports", (string)null);
                 });
 
+            modelBuilder.Entity("CampusFix.Domain.Reporting.IssueAssignmentHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("AssignedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("AssignedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("MaintenanceIssueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NewTechnicianId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("PreviousTechnicianId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("NewTechnicianId");
+
+                    b.HasIndex("PreviousTechnicianId");
+
+                    b.HasIndex("MaintenanceIssueId", "AssignedAtUtc");
+
+                    b.ToTable("IssueAssignmentHistory", (string)null);
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.IssuePriorityHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("ChangedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ChangedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("MaintenanceIssueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NewPriorityCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("PreviousPriorityCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("MaintenanceIssueId", "ChangedAtUtc");
+
+                    b.ToTable("IssuePriorityHistory", (string)null);
+                });
+
             modelBuilder.Entity("CampusFix.Domain.Reporting.Location", b =>
                 {
                     b.Property<int>("Id")
@@ -188,6 +280,108 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
                     b.ToTable("Locations", (string)null);
                 });
 
+            modelBuilder.Entity("CampusFix.Domain.Reporting.MaintenanceIssue", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("AssignedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("AssignedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CurrentAssigneeId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("PriorityCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("nvarchar(180)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CurrentAssigneeId");
+
+                    b.HasIndex("Reference")
+                        .IsUnique();
+
+                    b.ToTable("MaintenanceIssues", (string)null);
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.MaintenanceIssueReportLink", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("FaultReportId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("LinkedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LinkedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("MaintenanceIssueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FaultReportId")
+                        .IsUnique();
+
+                    b.HasIndex("LinkedByUserId");
+
+                    b.HasIndex("MaintenanceIssueId");
+
+                    b.ToTable("MaintenanceIssueReportLinks", (string)null);
+                });
+
             modelBuilder.Entity("CampusFix.Domain.Reporting.ReportStatusHistory", b =>
                 {
                     b.Property<long>("Id")
@@ -221,6 +415,72 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
                     b.HasIndex("FaultReportId", "ChangedAtUtc");
 
                     b.ToTable("ReportStatusHistory", (string)null);
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.TriageReview", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("FaultReportId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Outcome")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset>("ReviewedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ReviewerId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.HasIndex("FaultReportId", "ReviewedAtUtc");
+
+                    b.ToTable("TriageReviews", (string)null);
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.UnrelatedReportDecision", b =>
+                {
+                    b.Property<long>("ReportIdLow")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ReportIdHigh")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("DecidedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ReviewerId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ReportIdLow", "ReportIdHigh");
+
+                    b.HasIndex("ReportIdHigh");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.ToTable("UnrelatedReportDecisions", (string)null);
                 });
 
             modelBuilder.Entity("CampusFix.Infrastructure.Identity.CampusFixUser", b =>
@@ -455,6 +715,51 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
                     b.Navigation("Location");
                 });
 
+            modelBuilder.Entity("CampusFix.Domain.Reporting.IssueAssignmentHistory", b =>
+                {
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Domain.Reporting.MaintenanceIssue", "MaintenanceIssue")
+                        .WithMany("AssignmentHistory")
+                        .HasForeignKey("MaintenanceIssueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("NewTechnicianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousTechnicianId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("MaintenanceIssue");
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.IssuePriorityHistory", b =>
+                {
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Domain.Reporting.MaintenanceIssue", "MaintenanceIssue")
+                        .WithMany("PriorityHistory")
+                        .HasForeignKey("MaintenanceIssueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MaintenanceIssue");
+                });
+
             modelBuilder.Entity("CampusFix.Domain.Reporting.Location", b =>
                 {
                     b.HasOne("CampusFix.Domain.Reporting.Campus", "Campus")
@@ -474,6 +779,50 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
                     b.Navigation("ParentLocation");
                 });
 
+            modelBuilder.Entity("CampusFix.Domain.Reporting.MaintenanceIssue", b =>
+                {
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("CurrentAssigneeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.MaintenanceIssueReportLink", b =>
+                {
+                    b.HasOne("CampusFix.Domain.Reporting.FaultReport", "FaultReport")
+                        .WithMany("IssueLinks")
+                        .HasForeignKey("FaultReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("LinkedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Domain.Reporting.MaintenanceIssue", "MaintenanceIssue")
+                        .WithMany("Reports")
+                        .HasForeignKey("MaintenanceIssueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FaultReport");
+
+                    b.Navigation("MaintenanceIssue");
+                });
+
             modelBuilder.Entity("CampusFix.Domain.Reporting.ReportStatusHistory", b =>
                 {
                     b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
@@ -489,6 +838,44 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("FaultReport");
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.TriageReview", b =>
+                {
+                    b.HasOne("CampusFix.Domain.Reporting.FaultReport", "FaultReport")
+                        .WithMany("TriageReviews")
+                        .HasForeignKey("FaultReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FaultReport");
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.UnrelatedReportDecision", b =>
+                {
+                    b.HasOne("CampusFix.Domain.Reporting.FaultReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportIdHigh")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Domain.Reporting.FaultReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportIdLow")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CampusFix.Infrastructure.Identity.CampusFixUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -549,12 +936,25 @@ namespace CampusFix.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CampusFix.Domain.Reporting.FaultReport", b =>
                 {
+                    b.Navigation("IssueLinks");
+
                     b.Navigation("StatusHistory");
+
+                    b.Navigation("TriageReviews");
                 });
 
             modelBuilder.Entity("CampusFix.Domain.Reporting.Location", b =>
                 {
                     b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("CampusFix.Domain.Reporting.MaintenanceIssue", b =>
+                {
+                    b.Navigation("AssignmentHistory");
+
+                    b.Navigation("PriorityHistory");
+
+                    b.Navigation("Reports");
                 });
 #pragma warning restore 612, 618
         }

@@ -33,3 +33,8 @@ No cloud provider, hosting plan, backup vendor, monitoring subscription or produ
 ## Framework support risk
 
 The mandated .NET 9 and EF Core 9 release lines reached end of support on 10 November 2026. Microsoft no longer provides security servicing for these lines. This repository keeps the requested `net9.0` target and final available .NET 9 dependency patch line for compatibility, but the stack must not be described as production-ready. Plan and approve a move to a currently supported .NET LTS release before deployment.
+# M6 local verification
+
+M6 uses the existing `DefaultConnection` and EF migrations. Apply `20261208202340_M6Triage` to an isolated development database and run the Development-only idempotent seed. Role definitions are seeded without accounts or role grants. Operational access must be provisioned deliberately in a trusted local or administrative process. Do not expose Development registration or prototype role configuration in a production environment.
+
+Priority codes and guidance are configurable in `Triage:Priorities`; confirm and replace prototype values before any operational adoption. Individual technician assignment requires the `Technician` role. Team support is not present. SQL Server-specific verification must be recorded separately from SQLite integration tests.

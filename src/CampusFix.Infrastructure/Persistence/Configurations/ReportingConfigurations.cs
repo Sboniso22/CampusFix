@@ -60,6 +60,7 @@ public sealed class FaultReportConfiguration : IEntityTypeConfiguration<FaultRep
         builder.Property(x => x.ReporterId).HasMaxLength(450).IsRequired();
         builder.Property(x => x.Description).HasMaxLength(4000).IsRequired();
         builder.Property(x => x.SubmittedAtUtc).IsRequired();
+        builder.Property(x => x.ConcurrencyToken).IsConcurrencyToken();
         builder.HasIndex(x => new { x.ReporterId, x.SubmittedAtUtc });
         builder.HasOne<CampusFixUser>().WithMany().HasForeignKey(x => x.ReporterId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Campus).WithMany().HasForeignKey(x => x.CampusId).OnDelete(DeleteBehavior.Restrict);
