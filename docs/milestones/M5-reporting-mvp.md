@@ -1,6 +1,6 @@
 # M5: Reporting MVP
 
-**Status:** Implemented and verified against the isolated SQL Server Express development database; browser UI walkthrough remains outstanding.
+**Status:** Partially complete: the reporting workflow is verified against the isolated SQL Server Express development database; browser UI walkthrough remains outstanding.
 
 **Scope:** First persisted reporter-owned fault submission. This milestone does not create MaintenanceIssue or maintenance operations.
 
