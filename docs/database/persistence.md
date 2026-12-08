@@ -10,9 +10,9 @@ Store local connection strings in Web project user secrets. Supply deployment va
 
 `CampusFixDbContext` is in Infrastructure. It discovers `IEntityTypeConfiguration<T>` implementations from its assembly, assigns explicit table names, uses `datetimeoffset` for `DateTimeOffset`, normalizes offsets to UTC, applies a default string length of 4000 and decimal precision of `(18,2)`, and fills `IAuditableEntity` timestamps using the injected `TimeProvider`.
 
-There are no entities, tables or migrations yet. The conventions are a baseline, not a substitute for per-property design. Each future entity configuration should explicitly define lengths, requiredness, indexes, delete behaviour, decimal semantics, and any sensitive data constraints. Add indexes to support measured access patterns rather than indexing every foreign key automatically.
+M5 adds Identity tables and the `Campus`, hierarchical `Location`, `FaultCategory`, `FaultReport` and `ReportStatusHistory` entities. Configurations set bounded required fields, unique campus codes, unique report references, a reporter/submission index and report history indexes. Foreign-key deletion is restrictive to preserve history and reports. Inactive reference records remain available for existing reports but are excluded from new submissions.
 
-After requirements and domain entities are approved, add migrations to Infrastructure with the Web project as startup. Inspect migration source and generated SQL. Apply migrations through a controlled release step, not automatically on application startup. Plan backup, rollback/forward-fix and restore verification before shared deployment.
+The `M5ReportingMvp` migration is in Infrastructure. Generate future migrations with the Web project as startup, inspect generated migration source/SQL, and apply through a controlled release step. The app does not migrate automatically at ordinary startup. The explicit Development seed command applies migrations only when invoked in Development. Plan backup, rollback/forward-fix and restore verification before shared deployment.
 
 ## Naming and data types
 
@@ -22,6 +22,12 @@ After requirements and domain entities are approved, add migrations to Infrastru
 - Store event/audit instants in UTC using `DateTimeOffset`. Do not use local server time for persisted business timestamps.
 - Set `decimal(p,s)` per business meaning; the default `(18,2)` is only a safe starting convention.
 - Set bounded string lengths in entity configuration; do not assume the context default is suitable for indexed fields.
+
+## Reporting lifecycle
+
+`FaultReport` is a reporter submission and can exist without a work item. A future `MaintenanceIssue` may group several reports; M5 intentionally has no MaintenanceIssue relationship. Initial status history is persisted with the report. Reference, reporter, campus, location, category, report and history deletes are restricted. Catalogues are deactivated to stop new selection while retaining historical references.
+
+Development reference data uses synthetic names and `IsDevelopmentSample`; it is added by `--seed-development-data` only in the Development environment. No sample reports or test accounts are seeded.
 
 ## Proposed future model areas (not implemented)
 

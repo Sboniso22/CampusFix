@@ -8,6 +8,6 @@
 
 ## Current coverage
 
-The unit suite checks `TimeProvider` registration and normalisation of offset timestamps to UTC. The integration suite checks `/health`, the entry page's responsive viewport/validated-context content, and security response headers. No SQL Server instance is required by the current tests.
+The unit suite checks reference shape/collision resistance, status history, SQL relational persistence, unique index enforcement, active catalog rules, UTC ownership and owner-scoped reads with SQLite. The HTTP suite checks `/health`, the entry page, static responsive assets, security headers, authentication, antiforgery, account sign-in, report submission, PRG confirmation, My Reports, and denial of another user's report. Reporting tests use an in-memory SQLite relational database; this does not establish SQL Server migration application or provider-specific behavior. An HTTPS TestServer base address is used because antiforgery cookies require HTTPS; the production HTTPS and antiforgery controls remain enabled.
 
 Run the complete suite with `dotnet test CampusFix.sln`. Add tests for behavior that can regress; do not add tests only to increase the test count.

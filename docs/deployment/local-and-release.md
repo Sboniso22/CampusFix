@@ -2,9 +2,9 @@
 
 ## Local setup
 
-Install the .NET 9 SDK. SQL Server is optional for starting the app, but required for future database-backed operations. Development settings point to LocalDB when available; run `sqllocaldb info` to check. If absent, install a suitable SQL Server instance or use an approved server and provide `ConnectionStrings:DefaultConnection` via user secrets.
+Install the .NET 9 SDK, the EF CLI at version 9.0.23, and SQL Server for M5 report operations. Development settings point to LocalDB when available; run `sqllocaldb info` to check. If absent, install a suitable SQL Server instance or use an approved development server and provide `ConnectionStrings:DefaultConnection` via Web project User Secrets.
 
-Run `dotnet restore CampusFix.sln`, `dotnet build CampusFix.sln`, `dotnet test CampusFix.sln`, then `dotnet run --project src/CampusFix.Web/CampusFix.Web.csproj`. Verify the printed local URL and `/health`.
+Run `dotnet restore CampusFix.sln`, `dotnet build CampusFix.sln`, `dotnet test CampusFix.sln`, then `dotnet ef database update --project src/CampusFix.Infrastructure --startup-project src/CampusFix.Web`. Run the Development-only `dotnet run --project src/CampusFix.Web -- --seed-development-data` to apply pending migrations and initialise synthetic campus/location/category values. Then run `dotnet run --project src/CampusFix.Web/CampusFix.Web.csproj`, open `https://localhost:7277`, and create a local account at `/Account/Register`. This account is not DUT authentication. See [M5 reporting](../milestones/M5-reporting-mvp.md).
 
 ## Environment configuration
 

@@ -13,20 +13,23 @@ This document describes implemented foundations and work still required. CampusF
 - Responses set a restrictive Content Security Policy, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a limited `Permissions-Policy`.
 - `AllowedHosts` defaults to local development hosts. Configure actual deployment hosts explicitly.
 - Health output contains only a generic healthy status.
+- ASP.NET Core Identity stores passwords using framework password hashing. Local registration is available only in Development; passwords require 12 characters, a digit and uppercase letter, and lockout follows five failed attempts. Identity cookies are HttpOnly, Secure, SameSite Lax and expire after 30 minutes with sliding renewal.
+- Fault-report endpoints require authentication. Owner filters are applied in Infrastructure queries for both identifiers and references; other users receive 404. Create/logout/login/register POST requests use global antiforgery validation. Reporter identity and UTC submission timestamps are server-derived.
+- Report references have a database unique constraint. Report, reporter, catalog and history foreign keys restrict deletion. No ordinary-user edit or delete operation exists for report history.
 
 ## Identity and authorisation
 
-No sign-in, user store, external identity integration, roles or access policies are configured. Before operational workflows, agree whether local ASP.NET Core Identity or an institution-approved OpenID Connect provider is appropriate. Institutional SSO requires authorization and configuration from the institution; do not invent tenant IDs, redirect URIs or approval.
+Local ASP.NET Core Identity is implemented for the M5 development flow. It is not DUT SSO or an approved production identity scheme. No user receives the Administrator role by default; operational routes must use explicit role/policy authorization. The `OperationalAdministrator` policy is defined for future operational functions, but no operational administration module is implemented.
 
 Use policy-based authorisation tied to validated capabilities. Define least-privilege roles, staff account lifecycle, emergency access, session expiry, MFA expectations and audit events before enabling sensitive functions. Store secrets in user secrets locally and a managed deployment secret store in hosted environments.
 
 ## Data and logs
 
-Do not log passwords, tokens, full connection strings, uploaded file contents or unnecessary personal information. Define retention, deletion, access and breach handling with the data owner. File upload work must add size/type validation, malware scanning strategy, safe storage outside executable web roots, random server-side names and authorization checks before accepting files.
+Do not log passwords, tokens, full connection strings, uploaded file contents or unnecessary personal information. Define retention, deletion, access and breach handling with the data owner. Attachments are deferred. File upload work must add size/type validation, malware scanning strategy, safe storage outside executable web roots, random server-side names and authorization checks before accepting files.
 
 ## Remaining security work
 
-- Identity, role and policy authorisation; session and cookie settings for authenticated accounts.
+- Production identity provisioning, email verification/recovery, administrator lifecycle, MFA and operational role approval.
 - Threat model and review of trust boundaries, abuse cases, privacy obligations and institutional rules.
 - Rate limiting and request-size limits for endpoints that accept user-controlled content.
 - Database least-privilege identities, backups, encryption-at-rest decisions and access monitoring.

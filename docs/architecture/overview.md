@@ -21,6 +21,8 @@ Dependency direction is inward: Domain has no project references; Application ma
 
 `Program.cs` is the only composition root. `AddApplication` registers framework-neutral application dependencies. `AddInfrastructure` accepts configuration, validates the presence of `ConnectionStrings:DefaultConnection`, and registers the SQL Server DbContext. Registration does not open a database connection.
 
+M5 adds reporter-owned reporting entities in Domain, use-case contracts in Application, EF configuration/Identity/reporting persistence in Infrastructure, and MVC controllers/view models/Razor screens in Web. Report creation validates active reference data, generates a unique reference and adds the initial status-history event before one atomic `SaveChangesAsync`. Controllers obtain owner identity only from the authenticated principal.
+
 ## Design choices
 
 - Keep MVC and Razor as the primary browser architecture. No SPA or client-side application framework is introduced.
