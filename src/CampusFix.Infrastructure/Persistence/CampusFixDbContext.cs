@@ -1,23 +1,26 @@
 using CampusFix.Domain.Common;
+using CampusFix.Domain.Reporting;
+using CampusFix.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace CampusFix.Infrastructure.Persistence;
 
-/// <summary>
-/// EF Core persistence boundary. No business entities are registered until
-/// their requirements and relationships have been approved.
-/// </summary>
 public sealed class CampusFixDbContext(
     DbContextOptions<CampusFixDbContext> options,
-    TimeProvider timeProvider) : DbContext(options)
+    TimeProvider timeProvider) : IdentityDbContext<CampusFixUser>(options)
 {
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    public DbSet<Campus> Campuses => Set<Campus>();
+    public DbSet<Location> Locations => Set<Location>();
+    public DbSet<FaultCategory> FaultCategories => Set<FaultCategory>();
+    public DbSet<FaultReport> FaultReports => Set<FaultReport>();
+    public DbSet<ReportStatusHistory> ReportStatusHistory => Set<ReportStatusHistory>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
-        configurationBuilder.Properties<string>().HaveMaxLength(4000);
-        configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
-        configurationBuilder.Properties<DateTimeOffset>()
+        builder.Properties<decimal>().HavePrecision(18, 2);
+        builder.Properties<DateTimeOffset>()
             .HaveConversion<UtcDateTimeOffsetConverter>()
             .HaveColumnType("datetimeoffset");
     }
@@ -25,12 +28,6 @@ public sealed class CampusFixDbContext(
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-
-        foreach (IMutableEntityType entityType in modelBuilder.Model.GetEntityTypes())
-        {
-            entityType.SetTableName(entityType.ClrType.Name);
-        }
-
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CampusFixDbContext).Assembly);
     }
 
@@ -51,7 +48,6 @@ public sealed class CampusFixDbContext(
     private void ApplyAuditTimestamps()
     {
         DateTimeOffset now = timeProvider.GetUtcNow();
-
         foreach (var entry in ChangeTracker.Entries<IAuditableEntity>())
         {
             if (entry.State == EntityState.Added)

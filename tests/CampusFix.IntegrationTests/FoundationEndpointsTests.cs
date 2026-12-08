@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
@@ -9,7 +9,7 @@ public sealed class FoundationEndpointsTests(WebApplicationFactory<Program> fact
     : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly HttpClient _client = factory.WithWebHostBuilder(builder =>
-        builder.UseEnvironment(Environments.Production)).CreateClient();
+        builder.UseEnvironment(Environments.Production)).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 
     [Fact]
     public async Task Health_ReturnsSimpleHealthyResponseWithoutConfigurationDetails()
@@ -55,5 +55,29 @@ public sealed class FoundationEndpointsTests(WebApplicationFactory<Program> fact
         Assert.Contains("--teal: #087e83", stylesheet);
         Assert.Contains("max-width: 767.98px", stylesheet);
         Assert.Contains("prefers-reduced-motion", stylesheet);
+    }
+
+    [Fact]
+    public async Task ReportingPages_RequireAuthentication()
+    {
+        using HttpResponseMessage response = await _client.GetAsync("/Reports/Create");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.EndsWith("/Account/Login", response.RequestMessage?.RequestUri?.AbsolutePath);
+        Assert.Contains("Sign in", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task LoginPost_WithoutAntiforgeryToken_IsRejected()
+    {
+        using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = "nobody@example.test",
+            ["Password"] = "IncorrectPassword123"
+        });
+
+        using HttpResponseMessage response = await _client.PostAsync("/Account/Login", content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

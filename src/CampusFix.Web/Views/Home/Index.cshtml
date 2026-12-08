@@ -9,8 +9,16 @@
             <h1>Infrastructure issues deserve a <span>clear path forward.</span></h1>
             <p class="hero-lede">CampusFix is being shaped as a central place to report infrastructure concerns and coordinate maintenance with greater visibility.</p>
             <div class="hero-actions">
-                <a class="button-primary" href="#approach">Explore the approach <span aria-hidden="true">↘</span></a>
-                <a class="button-secondary" href="/health">Check service health <span aria-hidden="true">→</span></a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="button-primary" asp-controller="Reports" asp-action="Create">Report a fault <span aria-hidden="true">→</span></a>
+                    <a class="button-secondary" asp-controller="Reports" asp-action="Mine">My reports</a>
+                }
+                else
+                {
+                    <a class="button-primary" asp-controller="Account" asp-action="Login">Sign in to report <span aria-hidden="true">→</span></a>
+                    <a class="button-secondary" href="#approach">Explore the approach <span aria-hidden="true">↘</span></a>
+                }
             </div>
             <p class="context-note"><span class="context-icon" aria-hidden="true">i</span> Initial context: DUT. Institutional processes and approval remain subject to validation.</p>
         </div>
