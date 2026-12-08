@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 namespace CampusFix.Web.Models.Account;
 public sealed class RegisterModel
 {

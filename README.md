@@ -123,7 +123,7 @@ M5 implements fault reporting, local development accounts, report ownership, sta
 
 ## Known limitations
 
-- SQL Server LocalDB is installed as a utility but instance discovery was blocked by environment permissions. Migration generation and SQLite persistence tests succeeded; applying the migration to SQL Server was not verified.
+- SQL Server Express migration and reporting verification passed on the isolated `CampusFix_M5_Verification` development database. The automated relational suite uses SQLite and is reported separately. A native browser UI and responsive walkthrough remains outstanding; see [M5 verification evidence](docs/milestones/M5-reporting-mvp.md).
 - Attachments are deferred because no private file storage, scanning or retrieval boundary exists. No upload endpoint is exposed.
 - The first privacy notice is an implementation-stage statement, not an institutionally approved privacy policy.
 - Hosting, backups, monitoring, identity, authorisation, retention and incident response need deployment-specific decisions before operational use.

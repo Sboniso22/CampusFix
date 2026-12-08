@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using CampusFix.Application.Reporting;
 using CampusFix.Infrastructure.Reporting;
 using CampusFix.Web.Models.Reporting;
@@ -25,21 +25,24 @@ public sealed class ReportsController(IReportService reports) : Controller
         catch (InvalidReportSelectionException e) { ModelState.AddModelError(string.Empty, e.Message); return View(await PopulateAsync(model, ct)); }
     }
 
-    [HttpGet] public async Task<IActionResult> Confirmation(string reference, CancellationToken ct)
+    [HttpGet]
+    public async Task<IActionResult> Confirmation(string reference, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(reference)) return NotFound();
         var report = await reports.GetMineByReferenceAsync(reference, User.FindFirstValue(ClaimTypes.NameIdentifier)!, ct);
         return report is null ? NotFound() : View(report);
     }
     [HttpGet] public async Task<IActionResult> Mine(CancellationToken ct) => View(await reports.GetMineAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, ct));
-    [HttpGet] public async Task<IActionResult> Details(long id, CancellationToken ct)
+    [HttpGet]
+    public async Task<IActionResult> Details(long id, CancellationToken ct)
     {
         if (id <= 0) return NotFound();
         var report = await reports.GetMineByIdAsync(id, User.FindFirstValue(ClaimTypes.NameIdentifier)!, ct);
         return report is null ? NotFound() : View(report);
     }
 
-    [HttpGet] public async Task<IActionResult> Locations(int campusId, CancellationToken ct)
+    [HttpGet]
+    public async Task<IActionResult> Locations(int campusId, CancellationToken ct)
     {
         if (campusId <= 0) return BadRequest();
         return Json(await reports.GetLocationsAsync(campusId, ct));

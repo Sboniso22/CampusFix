@@ -1,4 +1,4 @@
-﻿using CampusFix.Infrastructure.Identity;
+using CampusFix.Infrastructure.Identity;
 using CampusFix.Web.Models.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;

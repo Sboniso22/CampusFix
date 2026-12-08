@@ -1,6 +1,6 @@
 # M5: Reporting MVP
 
-**Status:** Implemented in the feature branch; SQL Server migration application remains environment-dependent.
+**Status:** Implemented and verified against the isolated SQL Server Express development database; browser UI walkthrough remains outstanding.
 
 **Scope:** First persisted reporter-owned fault submission. This milestone does not create MaintenanceIssue or maintenance operations.
 
@@ -31,6 +31,12 @@ Attachments are deferred. No private storage, malware scanning or authenticated 
 
 ## Verification and limits
 
-The unit suite exercises reporting rules and persistence using SQLite. Integration tests exercise account sign-in, an antiforgery-protected report submission, confirmation, own-report listing and cross-user denial. The SQL Server migration was generated from the EF model. No usable LocalDB instance was available in the build environment, so applying the migration to SQL Server was not verified. SQLite is not a substitute for SQL Server provider testing.
+The Release build completed with 0 warnings and 0 errors. Automated verification passed: 7 unit tests and 8 integration tests, with 0 failed and 0 skipped. The integration suite uses SQLite for relational behavior; it is not treated as SQL Server evidence.
 
-CI targets .NET 9 because that is the established project baseline; that runtime is out of support. A supported framework upgrade and production identity, privacy, retention and operational decisions remain necessary before deployment. CampusFix does not claim DUT approval or POPIA compliance.
+SQL Server Express verification used the isolated `CampusFix_M5_Verification` database and synthetic accounts/data. Migration `20261208165624_M5ReportingMvp` was applied and the resulting Identity and reporting schema inspected. Foreign keys use restrictive deletion, the reference unique index exists, and attempting to insert a duplicate reference was rejected by SQL Server with error 2601. A report created through the HTTPS application was persisted with its Submitted history row, server-derived owner and UTC timestamp. Account B received HTTP 404 for Account A's report, without the private description in the response. Required-field and invalid-catalog submissions created no report. The observed report reference was `CF-2026-X5KHT9JNQC`.
+
+The local HTTP workflow was exercised end to end. A native browser UI walkthrough and responsive visual review could not be completed because the available browser control API did not expose a working navigation/keyboard action; an in-app browser could not reach the local listener. To manually verify the UI, start the app as described above, register two Development accounts, submit a report as the first account, inspect My Reports and details/history, then sign in as the second account and open the first report URL (which must return not found). Also submit an empty form and inspect server validation. Test at desktop and mobile viewport sizes. No browser UI pass is claimed.
+
+`dotnet format CampusFix.sln --verify-no-changes` and `git diff --check` both passed after removing UTF-8 BOMs inconsistent with `.editorconfig` and correcting three whitespace gaps in `ReportsController.cs`. The suite needed to run with access to the user profile because ASP.NET Core Data Protection in the integration host could not write its key ring under the restricted invocation; security behavior was not weakened.
+
+CI targets .NET 9 because that is the established project baseline; that runtime is out of support. A supported framework upgrade and production identity, privacy, retention and operational decisions remain necessary before deployment. The authoritative master document named in the verification request was not present in the accessible workspace, so traceability is against the existing repository requirements documentation; this is a documentation-evidence limitation. Development Identity is not DUT identity integration, seed locations are synthetic and unverified, and the application does not claim DUT approval, production readiness, operational acceptance or POPIA compliance.

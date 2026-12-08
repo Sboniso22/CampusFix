@@ -1,4 +1,4 @@
-﻿using CampusFix.Domain.Reporting;
+using CampusFix.Domain.Reporting;
 using CampusFix.Infrastructure.Identity;
 using CampusFix.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
