@@ -1,5 +1,8 @@
 using CampusFix.Application;
 using CampusFix.Infrastructure;
+using CampusFix.Infrastructure.Identity;
+using CampusFix.Infrastructure.Reporting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +21,7 @@ builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieS
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHealthChecks();
+builder.Services.AddAuthorization(options => options.AddPolicy("OperationalAdministrator", policy => policy.RequireRole("Administrator")));
 
 var app = builder.Build();
 
@@ -52,6 +56,7 @@ app.Use(async (context, next) =>
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -61,6 +66,13 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+if (args.Contains("--seed-development-data", StringComparer.Ordinal))
+{
+    if (!app.Environment.IsDevelopment()) throw new InvalidOperationException("Development seed data can only be initialized in the Development environment.");
+    await DevelopmentSeed.ApplyAsync(app.Services);
+    return;
+}
 
 
 app.Run();

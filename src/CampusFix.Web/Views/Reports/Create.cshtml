@@ -1,0 +1,14 @@
+@model CampusFix.Web.Models.Reporting.ReportInputModel
+@{ ViewData["Title"] = "Report a fault"; }
+<section class="report-page"><div class="container site-container report-shell">
+    <p class="eyebrow">REPORTING · DEVELOPMENT SERVICE</p><h1>Report a fault</h1><p class="page-lede">Share what needs attention. Your report will be saved to your account with a reference you can use to follow its status.</p>
+    <div class="privacy-callout"><strong>Development data:</strong> the campus and locations shown here are synthetic examples, not a verified DUT directory.</div>
+    <form asp-action="Create" method="post" class="report-form"><div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <div class="field-grid"><div class="field"><label asp-for="CampusId">Campus <span aria-hidden="true">*</span></label><select asp-for="CampusId" asp-items="Model.Campuses" class="form-select" id="campus"><option value="">Choose a campus</option></select><span asp-validation-for="CampusId" class="field-error"></span></div>
+        <div class="field"><label asp-for="LocationId">Building or location <span aria-hidden="true">*</span></label><select asp-for="LocationId" asp-items="Model.Locations" class="form-select" id="location"><option value="">Choose a location</option></select><span asp-validation-for="LocationId" class="field-error"></span></div>
+        <div class="field field-wide"><label asp-for="FaultCategoryId">Fault category <span aria-hidden="true">*</span></label><select asp-for="FaultCategoryId" asp-items="Model.Categories" class="form-select"><option value="">Choose a category</option></select><span asp-validation-for="FaultCategoryId" class="field-error"></span></div>
+        <div class="field field-wide"><label asp-for="Description">What is the problem? <span aria-hidden="true">*</span></label><textarea asp-for="Description" class="form-control" rows="6" maxlength="4000" placeholder="Describe what happened and where it can be found."></textarea><span asp-validation-for="Description" class="field-error"></span><small>10–4000 characters. Avoid including sensitive personal information.</small></div></div>
+        <div class="form-actions"><a class="button-secondary" asp-controller="Home" asp-action="Index">Cancel</a><button class="button-primary" type="submit">Submit report <span aria-hidden="true">→</span></button></div>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> <script src="~/js/report-location.js" asp-append-version="true"></script> }

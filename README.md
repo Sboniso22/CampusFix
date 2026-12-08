@@ -55,6 +55,19 @@ dotnet run --project src/CampusFix.Web/CampusFix.Web.csproj
 
 Open the local URL printed by ASP.NET Core. The HTTP and HTTPS launch profiles are in `src/CampusFix.Web/Properties/launchSettings.json`.
 
+### M5 reporting preview
+
+M5 adds local ASP.NET Core Identity sign-in, authenticated fault submission, private report history and detail pages. In Development, create a local account at `/Account/Register`; registration is not enabled outside Development and is not DUT authentication. The report form uses clearly labelled synthetic campus/location/category records. They are not a verified or approved DUT directory.
+
+Configure a local SQL Server connection using User Secrets as described below. Apply schema changes and initialise synthetic reference data from the repository root:
+
+```powershell
+dotnet ef database update --project src/CampusFix.Infrastructure --startup-project src/CampusFix.Web
+dotnet run --project src/CampusFix.Web -- --seed-development-data
+```
+
+The seed command is Development-only, idempotent and creates no sample reports or accounts. No runtime development accounts or credentials are seeded or committed; automated tests use ephemeral test-only accounts. Sign up locally in the browser. A working SQL Server connection is required for migration and seed commands, and for report operations.
+
 ### SQL Server configuration
 
 `DefaultConnection` is the only connection key. Development defaults to `(localdb)\\MSSQLLocalDB`. Check whether LocalDB exists with `sqllocaldb info`; otherwise install an appropriate SQL Server edition or use an approved development server. A User Secrets ID is already configured for the Web project; store its connection string in user secrets:
@@ -65,7 +78,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVE
 
 For SQL authentication, place the username and password only in user secrets or a deployment secret store. Do not put real credentials in `appsettings*.json` or source control. Production deployments must use a trusted SQL Server TLS certificate and configure `AllowedHosts` for their actual host names.
 
-No migrations or domain tables are created yet. After a domain model is approved, install the EF CLI tool and create/apply migrations deliberately:
+M5 includes EF migrations for Identity and reporting tables. Install the EF CLI tool matching the repository's EF Core 9 package version to create or inspect later migrations:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 9.0.23
@@ -82,13 +95,13 @@ Review generated migration SQL and deployment practices before applying migratio
 - `/health` reports process health only and returns no database or configuration details. Database readiness should be a separate, access-controlled operational decision once database-backed services exist.
 - Development displays diagnostic exception details; other environments use the MVC error page and HSTS. HTTPS redirection is enabled.
 - Global MVC antiforgery validation applies to unsafe requests. Antiforgery cookies require HTTPS. Responses include a restrictive content security policy and standard browser security headers.
-- There is no authentication or authorisation policy yet. Do not expose operational functions until an approved identity and access model is implemented.
+- Local ASP.NET Core Identity authenticates M5 report submission and ownership. It is a development identity boundary, not institutional SSO or approved DUT authentication.
 
 More detail: [security](docs/security/baseline.md), [deployment](docs/deployment/local-and-release.md), [API and integrations](docs/api/integrations.md).
 
 ## Testing and CI
 
-`CampusFix.UnitTests` verifies application dependency registration and UTC timestamp conversion. `CampusFix.IntegrationTests` exercises the health endpoint, responsive entry page and response security headers without requiring SQL Server. Run `dotnet test CampusFix.sln`.
+`CampusFix.UnitTests` covers report references, initial status history, persistence, uniqueness, UTC handling, catalogue enforcement and owner scoping using SQLite. `CampusFix.IntegrationTests` exercises health, responsive entry page, security headers, authentication, antiforgery, report submission, confirmation, own-report access and cross-user denial. Run `dotnet test CampusFix.sln`. SQLite tests provide repeatable application-level persistence coverage; SQL Server-specific schema application still requires an available SQL Server.
 
 `.github/workflows/ci.yml` restores, builds and tests on pushes to `main` and feature branches and on pull requests to `main`. GitHub Actions availability and included minutes depend on repository visibility and account plan; check current [GitHub Actions billing guidance](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for private-repository usage.
 
@@ -106,11 +119,12 @@ Stage, commit and push only after reviewing the changes. Open a Pull Request, in
 
 ## Current development status
 
-The solution structure, EF Core SQL Server configuration, empty database context, UTC/audit conventions, MVC shell, error handling, logging, health endpoint, security defaults, documentation, tests and CI workflow are established. Fault reporting, maintenance workflows, user accounts, external identity, APIs, file storage, email delivery and operational dashboards are not implemented.
+M5 implements fault reporting, local development accounts, report ownership, status history, reference/catalog data and SQL Server migrations. Maintenance triage, work-item grouping, external identity, APIs, file storage, email delivery and operational dashboards are not implemented.
 
 ## Known limitations
 
-- No usable SQL Server endpoint was confirmed during verification. The LocalDB utility was installed, but instance lookup and service inspection were blocked by environment permissions; database connectivity and migrations were not tested.
+- SQL Server Express migration and reporting verification passed on the isolated `CampusFix_M5_Verification` development database. The automated relational suite uses SQLite and is reported separately. The native browser UI and responsive walkthrough remain outstanding; see [M5 verification evidence](docs/milestones/M5-reporting-mvp.md).
+- Attachments are deferred because no private file storage, scanning or retrieval boundary exists. No upload endpoint is exposed.
 - The first privacy notice is an implementation-stage statement, not an institutionally approved privacy policy.
 - Hosting, backups, monitoring, identity, authorisation, retention and incident response need deployment-specific decisions before operational use.
 

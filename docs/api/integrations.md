@@ -1,6 +1,6 @@
 # API and integration principles
 
-No API, map, email delivery, identity provider or external service is integrated in the current foundation. Web pages and `/health` are the only application routes intended for users/operators at this stage.
+M5 provides MVC/Razor account and fault-reporting pages plus `/health`. No REST API, map, email delivery, institutional identity provider or external service is integrated. Local ASP.NET Core Identity is used only for Development accounts and is not DUT authentication.
 
 ## API conventions for a future API
 
@@ -21,6 +21,6 @@ Candidates below are not approved integrations. Re-check each provider's current
 | Geocoding | Public Nominatim | Public service has a strict usage policy including an absolute maximum of one request per second and prohibits heavy use. Registration/API key requirements and commercial free-tier assumptions must not be inferred; public service availability is best effort. | No autocomplete or essential workflow dependency. Consider only low-volume, policy-compliant use or self-hosting after review. |
 | Email development | Mailpit | MIT-licensed local SMTP capture tool; it is for development/testing and is not a production mail relay. Running it requires installing/running the tool (often via Docker). | Optional future local development aid; not required now. |
 | Email delivery | Institution-provided SMTP or another approved relay | Cost, sender-domain control, quotas, deliverability, personal-data location, and credentials depend on the selected institution/vendor. | No delivery service selected. |
-| Authentication | ASP.NET Core Identity | Self-hosted OSS (MIT) option supported by ASP.NET Core; still needs user lifecycle, password policy, account recovery and operational controls. Institution-approved SSO may be preferable but requires institutional registration and approval. | Keep architecture ready; do not enable sign-in yet. |
+| Authentication | ASP.NET Core Identity | Self-hosted OSS (MIT) option supported by ASP.NET Core; still needs user lifecycle, password policy, account recovery and operational controls. Institution-approved SSO may be preferable but requires institutional registration and approval. | Development-only account sign-in is used for M5. Production identity remains undecided; no DUT integration or approval is implied. |
 
 Current source checks (5 Dec 2026): [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/), [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/), [Leaflet licence](https://github.com/Leaflet/Leaflet/blob/main/LICENSE), [Mailpit licence and purpose](https://mailpit.axllent.org/docs/development/), [ASP.NET Core Identity](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity?view=asp), and [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions). Provider terms can change; reconfirm before adoption.
