@@ -22,6 +22,9 @@ public sealed class CampusFixDbContext(
     public DbSet<UnrelatedReportDecision> UnrelatedReportDecisions => Set<UnrelatedReportDecision>();
     public DbSet<IssueAssignmentHistory> IssueAssignmentHistory => Set<IssueAssignmentHistory>();
     public DbSet<IssuePriorityHistory> IssuePriorityHistory => Set<IssuePriorityHistory>();
+    public DbSet<WorkActivity> WorkActivities => Set<WorkActivity>();
+    public DbSet<CompletionSubmission> CompletionSubmissions => Set<CompletionSubmission>();
+    public DbSet<CompletionVerification> CompletionVerifications => Set<CompletionVerification>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {

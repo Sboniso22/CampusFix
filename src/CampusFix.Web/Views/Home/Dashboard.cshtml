@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Workspace";
+}
+<section class="page-section">
+    <div class="container site-container">
+        <p class="eyebrow">CampusFix workspace</p>
+        <h1>Good to see you.</h1>
+        <p class="lead">Choose an area available to your account. Operational actions are restricted by role.</p>
+        <div class="row g-3 mt-3">
+            <div class="col-sm-6 col-lg-4"><article class="card h-100"><div class="card-body"><h2 class="h5">Report a fault</h2><p>Submit a campus maintenance concern.</p><a class="button-primary" asp-controller="Reports" asp-action="Create">Open report form</a></div></article></div>
+            <div class="col-sm-6 col-lg-4"><article class="card h-100"><div class="card-body"><h2 class="h5">My reports</h2><p>Review your reports, status and history.</p><a class="button-secondary" asp-controller="Reports" asp-action="Mine">View my reports</a></div></article></div>
+            @if (User.IsInRole("Technician"))
+            {
+                <div class="col-sm-6 col-lg-4"><article class="card h-100"><div class="card-body"><h2 class="h5">Technician workspace</h2><p>Open work assigned to your account and record progress.</p><a class="button-primary" asp-controller="TechnicianWork" asp-action="Index">View assigned work</a></div></article></div>
+            }
+            @if (User.IsInRole("TriageReviewer") || User.IsInRole("Administrator"))
+            {
+                <div class="col-sm-6 col-lg-4"><article class="card h-100"><div class="card-body"><h2 class="h5">Triage</h2><p>Review reports and coordinate maintenance issues.</p><a class="button-secondary" asp-controller="Triage" asp-action="Index">Open triage queue</a></div></article></div>
+                <div class="col-sm-6 col-lg-4"><article class="card h-100"><div class="card-body"><h2 class="h5">Completion verification</h2><p>Review submitted work and record an outcome.</p><a class="button-secondary" asp-controller="WorkVerification" asp-action="Index">Open verification queue</a></div></article></div>
+            }
+        </div>
+        <p class="context-note mt-4">This is a development prototype. Synthetic locations and demo work are not verified operational records or approved institutional workflows.</p>
+    </div>
+</section>

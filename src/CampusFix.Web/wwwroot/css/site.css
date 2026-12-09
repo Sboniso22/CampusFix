@@ -222,6 +222,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid #e28b4a; outline-offs
     .hero-visual { margin-left: -10px; transform: scale(.75); transform-origin: top center; min-height: 265px; width: calc(100% + 20px); }
     .hero-actions { align-items: stretch; flex-direction: column; }
     .button-primary, .button-secondary { justify-content: space-between; }
+    .report-shell > h1, .auth-shell h1, .page-heading-row h1, .confirmation-card > h1 { max-width: 100%; font-size: clamp(1.75rem, 8vw, 2.2rem); letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .report-page .eyebrow, .auth-shell .eyebrow { display: block; font-size: .66rem; letter-spacing: .06em; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

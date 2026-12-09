@@ -35,6 +35,12 @@ Development reference data uses synthetic names and `IsDevelopmentSample`; it is
 
 Migration `20261208202340_M6Triage` creates the M6 schema. SQL Server runtime verification and SQLite test results are reported separately in the M6 milestone and PR evidence.
 
+## M7 technician operations
+
+Migration `20261209115931_M7TechnicianOperations` adds `MaintenanceIssues.WorkStatus`, `WorkActivities`, `CompletionSubmissions` and `CompletionVerifications`. Each activity, submission and verification stores its server-derived actor and UTC `DateTimeOffset`; bounded text lengths, issue/user foreign keys, issue/time indexes, restrictive delete behaviour and one verification per completion are configured. A workflow action updates the existing issue concurrency token in the same `SaveChangesAsync` as its audit entries; concurrent stale writes fail rather than silently overwriting state. No uploaded evidence files are accepted; secure attachment storage remains deferred.
+
+The preview uses the isolated SQL Server database `CampusFix_M7_Preview`; its schema was applied and synthetic demo scenarios were seeded during M7. SQLite integration tests remain application-level coverage only. See [M7 implementation evidence](../milestones/M7-technician-operations.md) for distinct SQL Server and automated-test results.
+
 ## Proposed future model areas (not implemented)
 
 Requirements discovery may call for concepts covering infrastructure locations, reports, classification, status history, ownership/assignment, communications, attachments, identity references, and audit history. These are discussion topics only. Avoid denormalized status copies and broad personal-data duplication until operational reporting, retention, and access rules are agreed.

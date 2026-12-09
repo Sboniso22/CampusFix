@@ -30,6 +30,12 @@
                             @if (User.IsInRole("TriageReviewer") || User.IsInRole("Administrator"))
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Triage" asp-action="Index">Triage queue</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="WorkVerification" asp-action="Index">Verification</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="WorkVerification" asp-action="Blocked">Blocked work</a></li>
+                            }
+                            @if (User.IsInRole("Technician"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="TechnicianWork" asp-action="Index">My assigned work</a></li>
                             }
                             <li class="nav-item"><form asp-controller="Account" asp-action="Logout" method="post"><button class="nav-link border-0 bg-transparent" type="submit">Sign out</button></form></li>
                         }

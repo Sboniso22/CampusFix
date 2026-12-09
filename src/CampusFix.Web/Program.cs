@@ -80,6 +80,13 @@ if (args.Contains("--seed-development-data", StringComparer.Ordinal))
     return;
 }
 
+if (args.Contains("--seed-development-demo-data", StringComparer.Ordinal))
+{
+    if (!app.Environment.IsDevelopment()) throw new InvalidOperationException("Development demo accounts and data can only be initialized in the Development environment.");
+    await DevelopmentDemoSeed.ApplyAsync(app.Services);
+    return;
+}
+
 
 app.Run();
 

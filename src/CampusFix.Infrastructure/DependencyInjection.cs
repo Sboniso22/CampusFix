@@ -53,6 +53,7 @@ public static class DependencyInjection
         });
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<ITriageService, TriageService>();
+        services.AddScoped<ITechnicianOperationsService, TechnicianOperationsService>();
 
         return services;
     }

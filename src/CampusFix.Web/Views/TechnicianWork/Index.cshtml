@@ -1,0 +1,36 @@
+@model CampusFix.Web.Models.Operations.TechnicianQueueViewModel
+@{
+    ViewData["Title"] = "My assigned work";
+}
+<section class="page-section">
+    <div class="container site-container">
+        <p class="eyebrow">Technician workspace</p>
+        <h1>My assigned work</h1>
+        <p class="page-lede">Work assigned to your technician account. Activity and completion notes are internal maintenance records.</p>
+        @if (Model.Items.Count == 0)
+        {
+            <div class="empty-state"><h2>No work assigned</h2><p>New assignments will appear here.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <caption class="visually-hidden">Maintenance issues assigned to your account</caption>
+                    <thead><tr><th scope="col">Issue</th><th scope="col">Location</th><th scope="col">Category</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Assigned</th><th scope="col"><span class="visually-hidden">Open</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@item.IssueId"><strong>@item.Reference</strong></a><div>@item.Title</div><small class="text-muted">@item.Description</small></td>
+                            <td>@item.Location</td><td>@item.Category</td><td>@item.PriorityLabel</td>
+                            <td><span class="status-pill">@item.Status</span>@if (item.CurrentBlocker is not null) { <div class="small text-danger">Blocked: @item.CurrentBlocker</div> }</td>
+                            <td><time datetime="@item.AssignedAtUtc.ToString("O")">@item.AssignedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</time></td>
+                            <td><a class="button-secondary" asp-action="Details" asp-route-id="@item.IssueId">Open work</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

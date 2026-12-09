@@ -2,6 +2,7 @@ using CampusFix.Application.Triage;
 using CampusFix.Domain.Reporting;
 using CampusFix.Infrastructure.Identity;
 using CampusFix.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -31,6 +32,8 @@ public sealed class ReportingWebApplicationFactory : WebApplicationFactory<Progr
         builder.UseEnvironment(Environments.Development);
         builder.ConfigureServices(services =>
         {
+            // TestServer must not persist shared key-ring files outside the isolated test process.
+            services.AddDataProtection().UseEphemeralDataProtectionProvider();
             services.RemoveAll<CampusFixDbContext>();
             services.RemoveAll<DbContextOptions<CampusFixDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<CampusFixDbContext>>();

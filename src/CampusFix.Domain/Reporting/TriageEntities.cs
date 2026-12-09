@@ -63,6 +63,7 @@ public sealed class MaintenanceIssue : IAuditableEntity
     public string Reference { get; private set; } = "";
     public string Title { get; private set; } = "";
     public string PriorityCode { get; private set; } = "";
+    public MaintenanceWorkStatus WorkStatus { get; private set; } = MaintenanceWorkStatus.Assigned;
     public string CreatedByUserId { get; private set; } = "";
     public string? CurrentAssigneeId { get; private set; }
     public string? AssignedByUserId { get; private set; }
@@ -73,6 +74,8 @@ public sealed class MaintenanceIssue : IAuditableEntity
     public ICollection<MaintenanceIssueReportLink> Reports { get; private set; } = new List<MaintenanceIssueReportLink>();
     public ICollection<IssueAssignmentHistory> AssignmentHistory { get; private set; } = new List<IssueAssignmentHistory>();
     public ICollection<IssuePriorityHistory> PriorityHistory { get; private set; } = new List<IssuePriorityHistory>();
+    public ICollection<WorkActivity> WorkActivities { get; private set; } = new List<WorkActivity>();
+    public ICollection<CompletionSubmission> CompletionSubmissions { get; private set; } = new List<CompletionSubmission>();
 
     public void ChangePriority(string priorityCode, string actorId, string reason, DateTimeOffset changedAtUtc)
     {
@@ -98,6 +101,99 @@ public sealed class MaintenanceIssue : IAuditableEntity
         AssignedByUserId = actorId;
         AssignedAtUtc = assignedAtUtc.ToUniversalTime();
         ConcurrencyToken = Guid.NewGuid();
+    }
+
+    public void StartWork(string actorId, DateTimeOffset atUtc)
+    {
+        EnsureStatus(MaintenanceWorkStatus.Assigned, "Only newly assigned work can be started.");
+        WorkStatus = MaintenanceWorkStatus.InProgress;
+        AddActivity(WorkActivityType.WorkStarted, "Work started.", actorId, atUtc);
+    }
+
+    public void RecordProgress(string details, string actorId, DateTimeOffset atUtc)
+    {
+        EnsureStatus(MaintenanceWorkStatus.InProgress, "Progress can only be updated while work is active.");
+        AddActivity(WorkActivityType.ProgressUpdated, details, actorId, atUtc);
+    }
+
+    public void BlockWork(string reason, string actorId, DateTimeOffset atUtc)
+    {
+        EnsureStatus(MaintenanceWorkStatus.InProgress, "Only active work can be blocked.");
+        WorkStatus = MaintenanceWorkStatus.Blocked;
+        AddActivity(WorkActivityType.WorkBlocked, reason, actorId, atUtc);
+    }
+
+    public void ResumeWork(string details, string actorId, DateTimeOffset atUtc)
+    {
+        EnsureStatus(MaintenanceWorkStatus.Blocked, "Only blocked work can be resumed.");
+        WorkStatus = MaintenanceWorkStatus.InProgress;
+        AddActivity(WorkActivityType.WorkResumed, details, actorId, atUtc);
+    }
+
+    public CompletionSubmission SubmitCompletion(
+        string workPerformed,
+        string description,
+        string notes,
+        string actorId,
+        DateTimeOffset atUtc)
+    {
+        EnsureStatus(MaintenanceWorkStatus.InProgress, "Only active work can be submitted for verification.");
+        var submission = new CompletionSubmission(this, workPerformed, description, notes, actorId, atUtc);
+        CompletionSubmissions.Add(submission);
+        WorkStatus = MaintenanceWorkStatus.PendingVerification;
+        AddActivity(WorkActivityType.CompletionSubmitted, description, actorId, atUtc);
+        return submission;
+    }
+
+    public void VerifyCompletion(
+        CompletionSubmission submission,
+        CompletionVerificationOutcome outcome,
+        string comments,
+        string verifierId,
+        DateTimeOffset verifiedAtUtc)
+    {
+        EnsureStatus(MaintenanceWorkStatus.PendingVerification, "This issue is not awaiting verification.");
+        if (!CompletionSubmissions.Contains(submission))
+        {
+            throw new InvalidOperationException("The completion submission does not belong to this issue.");
+        }
+
+        if (submission.SubmittedByUserId == verifierId)
+        {
+            throw new InvalidOperationException("The technician who submitted this completion cannot verify it.");
+        }
+
+        if (outcome == CompletionVerificationOutcome.Approved)
+        {
+            WorkStatus = MaintenanceWorkStatus.Completed;
+            AddActivity(WorkActivityType.VerificationApproved, comments, verifierId, verifiedAtUtc);
+        }
+        else if (outcome == CompletionVerificationOutcome.ReturnedForWork)
+        {
+            WorkStatus = MaintenanceWorkStatus.InProgress;
+            AddActivity(WorkActivityType.CompletionReturned, comments, verifierId, verifiedAtUtc);
+        }
+        else
+        {
+            throw new InvalidOperationException("Choose a valid verification outcome.");
+        }
+
+        submission.Verifications.Add(new CompletionVerification(submission, outcome, verifierId, comments, verifiedAtUtc));
+        ConcurrencyToken = Guid.NewGuid();
+    }
+
+    private void AddActivity(WorkActivityType type, string details, string actorId, DateTimeOffset atUtc)
+    {
+        WorkActivities.Add(new WorkActivity(this, type, details, actorId, atUtc));
+        ConcurrencyToken = Guid.NewGuid();
+    }
+
+    private void EnsureStatus(MaintenanceWorkStatus expected, string message)
+    {
+        if (WorkStatus != expected)
+        {
+            throw new InvalidOperationException(message);
+        }
     }
 }
 
