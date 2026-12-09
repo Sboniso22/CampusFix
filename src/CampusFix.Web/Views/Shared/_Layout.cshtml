@@ -3,72 +3,83 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f8fb" />
+    <meta name="theme-color" content="#142B4A" />
     <title>@ViewData["Title"] · CampusFix</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(User.Identity?.IsAuthenticated == true ? "app-authenticated" : "app-public")">
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header">
-        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
-            <div class="container site-container">
-                <a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index" aria-label="CampusFix home">
-                    <span class="brand-mark" aria-hidden="true">C</span>
-                    <span>Campus<span class="brand-accent">Fix</span><small>Infrastructure care</small></span>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var isReviewer = User.IsInRole("TriageReviewer") || User.IsInRole("Administrator");
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        <div class="app-shell">
+            <aside class="app-sidebar" id="appSidebar" aria-label="Application navigation">
+                <a class="brand-lockup" asp-controller="Home" asp-action="Index" aria-label="CampusFix dashboard">
+                    <span class="brand-mark" aria-hidden="true">⌂</span><span>Campus<span class="brand-accent">Fix</span><small>Facilities workspace</small></span>
                 </a>
-                <button class="navbar-toggler" type="button" aria-controls="primaryNavigation" aria-expanded="false" aria-label="Toggle navigation" hidden>
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse" id="primaryNavigation">
-                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                        <li class="nav-item"><a class="nav-link active" asp-controller="Home" asp-action="Index" aria-current="page">Overview</a></li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Mine">My reports</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Create">Report a fault</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Notifications">Notifications @if ((int?)ViewBag.UnreadCount is > 0) { <span class="badge text-bg-primary">@ViewBag.UnreadCount</span> }</a></li>
-                            @if (User.IsInRole("TriageReviewer") || User.IsInRole("Administrator"))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Triage" asp-action="Index">Triage queue</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="WorkVerification" asp-action="Index">Verification</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="WorkVerification" asp-action="Blocked">Blocked work</a></li>
-                            }
-                            @if (User.IsInRole("Technician"))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="TechnicianWork" asp-action="Index">My assigned work</a></li>
-                            }
-                            <li class="nav-item"><form asp-controller="Account" asp-action="Logout" method="post"><button class="nav-link border-0 bg-transparent" type="submit">Sign out</button></form></li>
-                        }
-                        else
-                        {
-                            <li class="nav-item"><a class="nav-link" href="/#approach">Our approach</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Sign in</a></li>
-                            @if (Context.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment())
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Development sign up</a></li>
-                            }
-                        }
+                <nav class="sidebar-nav" aria-label="Main navigation">
+                    <span class="nav-section-label">Workspace</span>
+                    <a class="side-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="side-icon" aria-hidden="true">▦</span>Dashboard</a>
+                    <a class="side-link @(currentController == "Reports" && currentAction == "Mine" ? "active" : "")" asp-controller="Reports" asp-action="Mine"><span class="side-icon" aria-hidden="true">▤</span>My Reports</a>
+                    <a class="side-link @(currentController == "Reports" && currentAction == "Create" ? "active" : "")" asp-controller="Reports" asp-action="Create"><span class="side-icon" aria-hidden="true">＋</span>Report a Fault</a>
+                    @if (isReviewer)
+                    {
+                        <span class="nav-section-label">Operations</span>
+                        <a class="side-link @(currentController == "Triage" ? "active" : "")" asp-controller="Triage" asp-action="Index"><span class="side-icon" aria-hidden="true">◉</span>Triage Queue</a>
+                        <a class="side-link @(currentController == "WorkVerification" && currentAction != "Blocked" ? "active" : "")" asp-controller="WorkVerification" asp-action="Index"><span class="side-icon" aria-hidden="true">✓</span>Verification</a>
+                        <a class="side-link @(currentController == "WorkVerification" && currentAction == "Blocked" ? "active" : "")" asp-controller="WorkVerification" asp-action="Blocked"><span class="side-icon" aria-hidden="true">Ⅱ</span>Blocked Work</a>
+                    }
+                    @if (User.IsInRole("Technician"))
+                    {
+                        <span class="nav-section-label">Maintenance</span>
+                        <a class="side-link @(currentController == "TechnicianWork" ? "active" : "")" asp-controller="TechnicianWork" asp-action="Index"><span class="side-icon" aria-hidden="true">⚒</span>My Assigned Work</a>
+                    }
+                    <a class="side-link @(currentController == "Home" && currentAction == "Notifications" ? "active" : "")" asp-controller="Home" asp-action="Notifications"><span class="side-icon" aria-hidden="true">♧</span>Notifications @if ((int?)ViewBag.UnreadCount is > 0) { <span class="sidebar-count">@ViewBag.UnreadCount</span> }</a>
+                </nav>
+                <div class="sidebar-bottom"><div class="environment-note"><span class="status-dot" aria-hidden="true"></span><span>Development workspace<small>Synthetic data environment</small></span></div>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button class="side-link signout-link" type="submit"><span class="side-icon" aria-hidden="true">↪</span>Sign out</button></form>
+                </div>
+            </aside>
+            <button class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+            <div class="app-main-column">
+                <header class="app-topbar">
+                    <button class="mobile-nav-toggle" type="button" aria-controls="appSidebar" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>
+                    <div class="topbar-context"><span class="topbar-label">CampusFix</span><span class="topbar-divider">/</span><span>@ViewData["Title"]</span></div>
+                    <div class="topbar-actions">
+                        <a class="notification-shortcut" asp-controller="Home" asp-action="Notifications" aria-label="Notifications, @((int?)ViewBag.UnreadCount ?? 0) unread"><span aria-hidden="true">♧</span>@if ((int?)ViewBag.UnreadCount is > 0) { <span class="notification-count">@ViewBag.UnreadCount</span> }</a>
+                        <span class="avatar-mark" aria-hidden="true">@((User.Identity?.Name ?? "U").Substring(0, 1).ToUpperInvariant())</span>
+                        <span class="user-summary"><strong>@(User.Identity?.Name ?? "Signed in")</strong><small>@(User.IsInRole("Administrator") ? "Administrator" : User.IsInRole("TriageReviewer") ? "Reviewer" : User.IsInRole("Technician") ? "Technician" : "Reporter")</small></span>
+                    </div>
+                </header>
+                <main id="main-content" role="main" class="app-content">@RenderBody()</main>
+                <footer class="app-footer"><span>CampusFix · Facilities workspace</span><a asp-controller="Home" asp-action="Privacy">Privacy information</a><a href="/health">System health</a></footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <header class="site-header">
+            <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+                <div class="container site-container">
+                    <a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index" aria-label="CampusFix home"><span class="brand-mark" aria-hidden="true">⌂</span><span>Campus<span class="brand-accent">Fix</span><small>Facilities workspace</small></span></a>
+                    <button class="navbar-toggler" type="button" aria-controls="primaryNavigation" aria-expanded="false" aria-label="Toggle navigation" hidden><span class="navbar-toggler-icon"></span></button>
+                    <div class="navbar-collapse" id="primaryNavigation"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Overview</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#approach">Our approach</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Sign in</a></li>
+                        @if (Context.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment()) { <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Development sign up</a></li> }
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
                         <li class="nav-item ms-lg-2"><a class="nav-health" href="/health"><span aria-hidden="true" class="health-mark">↗</span> Health check</a></li>
-                    </ul>
+                    </ul></div>
                 </div>
-            </div>
-        </nav>
-    </header>
-
-    <main id="main-content" role="main">
-        @RenderBody()
-    </main>
-
-    <footer class="site-footer">
-        <div class="container site-container footer-content">
-            <a class="footer-brand" asp-controller="Home" asp-action="Index">Campus<span class="brand-accent">Fix</span></a>
-            <p>Infrastructure management, designed for clarity and accountability.</p>
-            <a asp-controller="Home" asp-action="Privacy">Privacy information</a>
-        </div>
-    </footer>
-
+            </nav>
+        </header>
+        <main id="main-content" role="main">@RenderBody()</main>
+        <footer class="site-footer"><div class="container site-container footer-content"><a class="footer-brand" asp-controller="Home" asp-action="Index">Campus<span class="brand-accent">Fix</span></a><p>Infrastructure management, designed for clarity and accountability.</p><a asp-controller="Home" asp-action="Privacy">Privacy information</a></div></footer>
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
