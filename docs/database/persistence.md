@@ -48,3 +48,6 @@ Requirements discovery may call for concepts covering infrastructure locations, 
 ## Database health
 
 The current `/health` endpoint is process health, not SQL health. A future readiness check should only be introduced with clear operational semantics, timeouts, access considerations and a decision about whether database outage should remove the app from traffic. Never include connection strings or exception details in health responses.
+# M8 notifications
+
+`InAppNotifications` stores recipient-specific event summaries, optional report/issue references, and UTC creation/read times. Recipient, report, and issue foreign keys use restrictive deletion; a recipient/read/created index supports the inbox and unread count. M8 migration: `20261209153509_M8Notifications`.

@@ -25,6 +25,7 @@ public sealed class CampusFixDbContext(
     public DbSet<WorkActivity> WorkActivities => Set<WorkActivity>();
     public DbSet<CompletionSubmission> CompletionSubmissions => Set<CompletionSubmission>();
     public DbSet<CompletionVerification> CompletionVerifications => Set<CompletionVerification>();
+    public DbSet<InAppNotification> InAppNotifications => Set<InAppNotification>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {

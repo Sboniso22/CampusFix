@@ -31,6 +31,7 @@ M6 adds a separate `MaintenanceIssue`, explicit links to one or more `FaultRepor
 - Keep infrastructure packages out of Domain and Application except for DI abstractions in Application.
 - Avoid empty service/repository abstractions. Add interfaces at use-case or infrastructure boundaries only when they improve testability, ownership or replaceability.
 - Keep SQL Server migrations in Infrastructure and require deliberate review before applying them outside local development.
+- Keep dashboards as role-scoped projections over existing workflow data; persist only in-app event notifications, not a separate analytics or messaging subsystem.
 - Do not add generic CRUD pages, dashboards or sample business data before workflows are validated.
 
 ## Project dependency check

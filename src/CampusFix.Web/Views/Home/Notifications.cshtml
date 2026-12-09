@@ -1,0 +1,14 @@
+@model IReadOnlyList<CampusFix.Application.Notifications.NotificationItem>
+@{
+    ViewData["Title"] = "Notifications";
+}
+<section class="page-section"><div class="container site-container">
+    <p class="eyebrow">Your updates</p><h1>Notifications</h1>
+    <p class="lead">Only updates related to reports you submitted or work assigned to your account appear here.</p>
+    @if (Model.Count == 0) { <div class="card mt-4"><div class="card-body"><h2 class="h5">You’re all caught up</h2><p class="mb-0">New report and work updates will appear here.</p></div></div> }
+    else { <div class="d-grid gap-3 mt-4">@foreach (var item in Model) { <article class="card"><div class="card-body d-flex flex-column flex-md-row justify-content-between gap-3"><div><p class="eyebrow">@item.Kind · @item.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm") @if (!item.IsRead) { <span class="badge text-bg-primary">Unread</span> }</p><h2 class="h5">@item.Title</h2><p>@item.Message</p>
+        @if (item.ReportId.HasValue) { <a asp-controller="Reports" asp-action="Details" asp-route-id="@item.ReportId">Open report</a> }
+        else if (item.IssueId.HasValue && User.IsInRole("Technician")) { <a asp-controller="TechnicianWork" asp-action="Details" asp-route-id="@item.IssueId">Open assigned work</a> }
+        else if (item.IssueId.HasValue && (User.IsInRole("TriageReviewer") || User.IsInRole("Administrator"))) { <a asp-controller="Triage" asp-action="Issue" asp-route-id="@item.IssueId">Open maintenance issue</a> }
+        </div>@if (!item.IsRead) { <form asp-controller="Home" asp-action="MarkNotificationRead" method="post"><input type="hidden" name="id" value="@item.Id" /><button class="button-secondary" type="submit">Mark as read</button></form> }</div></article> }</div> }
+</div></section>

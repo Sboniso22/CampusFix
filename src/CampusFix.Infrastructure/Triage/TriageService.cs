@@ -5,6 +5,7 @@ using CampusFix.Application.Triage;
 using CampusFix.Domain.Reporting;
 using CampusFix.Infrastructure.Identity;
 using CampusFix.Infrastructure.Persistence;
+using CampusFix.Infrastructure.Reporting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -15,7 +16,8 @@ public sealed class TriageService(
     CampusFixDbContext db,
     UserManager<CampusFixUser> users,
     TimeProvider clock,
-    IOptions<TriageOptions> options) : ITriageService
+    IOptions<TriageOptions> options,
+    NotificationWriter notifications) : ITriageService
 {
     private static readonly HashSet<string> StopWords = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -227,6 +229,7 @@ public sealed class TriageService(
             clock.GetUtcNow());
         report.LinkToMaintenanceIssue(issue, reason, command.ActorId, clock.GetUtcNow());
         db.MaintenanceIssues.Add(issue);
+        notifications.Add(report.ReporterId, "ReportLinked", "Report linked to maintenance work", $"Report {report.Reference} has been linked to maintenance issue {issue.Reference}.", report.Id);
         await SaveWorkflowAsync(cancellationToken);
         return issue.Id;
     }
@@ -251,6 +254,7 @@ public sealed class TriageService(
         }
 
         report.LinkToMaintenanceIssue(issue, reason, command.ActorId, clock.GetUtcNow());
+        notifications.Add(report.ReporterId, "ReportLinked", "Report linked to maintenance work", $"Report {report.Reference} has been linked to maintenance issue {issue.Reference}.", report.Id);
         await SaveWorkflowAsync(cancellationToken);
     }
 
@@ -273,6 +277,8 @@ public sealed class TriageService(
         {
             throw new TriageValidationException(exception.Message);
         }
+
+        notifications.Add(report.ReporterId, "ReportReviewed", "Your report was reviewed", $"Report {report.Reference} was reviewed. Its status is now Triaged.", report.Id);
 
         await SaveWorkflowAsync(cancellationToken);
     }
@@ -417,6 +423,8 @@ public sealed class TriageService(
             throw new TriageValidationException(exception.Message);
         }
 
+        notifications.Add(technician.Id, "IssueAssigned", "Maintenance work assigned", $"Maintenance issue {issue.Reference} has been assigned to you.", issueId: issue.Id);
+        await notifications.ReportOwnersForIssueAsync(issue.Id, "IssueAssigned", "Maintenance work assigned", $"Maintenance issue {issue.Reference} has been assigned.", cancellationToken);
         await SaveWorkflowAsync(cancellationToken);
     }
 

@@ -50,3 +50,6 @@ Operational queue, report review and issue-management routes require the `Triage
 Review, link/unrelated decisions, priority changes and assignment changes persist the authenticated actor and server UTC time. Restrictive foreign keys and app-managed concurrency tokens protect audit and workflow consistency. Related-report signals are visible to authorized reviewers only. They never make automated decisions. Development role seeding creates role definitions only and does not grant them to users.
 
 Priority settings are prototype configuration, not institutional approval. The app does not claim DUT approval or POPIA compliance; privacy assessment, retention policy, official identity integration, secure attachments and operational approvals remain outstanding.
+# M8 dashboard and notifications
+
+Dashboard query scope is based on the authenticated role and user ID. Reporter summaries query only that reporter's reports and omit internal maintenance notes. Notification reads and mark-read operations are scoped to the authenticated recipient; destination pages continue to enforce their existing report ownership, technician assignment, and reviewer-role checks. Workflow event notifications are stored with the same EF unit-of-work as the event and contain short summaries rather than blocker or completion notes for reporters.

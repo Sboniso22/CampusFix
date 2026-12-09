@@ -27,6 +27,7 @@
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Mine">My reports</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Create">Report a fault</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Notifications">Notifications @if ((int?)ViewBag.UnreadCount is > 0) { <span class="badge text-bg-primary">@ViewBag.UnreadCount</span> }</a></li>
                             @if (User.IsInRole("TriageReviewer") || User.IsInRole("Administrator"))
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Triage" asp-action="Index">Triage queue</a></li>

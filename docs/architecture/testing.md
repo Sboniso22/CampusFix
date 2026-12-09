@@ -12,6 +12,8 @@ The unit suite checks reference shape/collision resistance, status history, SQL 
 
 M7 integration coverage exercises assigned-technician scope, invalid and valid transitions, blockers and resumption, completion submission, role-gated verification, return comments, approval, internal-note privacy from reporters, authorship/history, and antiforgery through the actual MVC pipeline. SQL Server verification is run separately against a named isolated test database; it is not inferred from SQLite.
 
+M8 workspace integration tests verify reporter-only dashboard data, reviewer operational summaries, event notification creation, recipient-scoped reads, cross-user mark-read denial, and unread counts. SQL Server migration application is recorded separately from SQLite tests.
+
 Run the complete suite with `dotnet test CampusFix.sln`. Add tests for behavior that can regress; do not add tests only to increase the test count.
 # M6 verification
 

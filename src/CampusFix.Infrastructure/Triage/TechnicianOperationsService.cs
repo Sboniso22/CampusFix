@@ -2,6 +2,7 @@ using CampusFix.Application.Triage;
 using CampusFix.Domain.Reporting;
 using CampusFix.Infrastructure.Identity;
 using CampusFix.Infrastructure.Persistence;
+using CampusFix.Infrastructure.Reporting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -12,7 +13,8 @@ public sealed class TechnicianOperationsService(
     CampusFixDbContext db,
     UserManager<CampusFixUser> users,
     TimeProvider clock,
-    IOptions<TriageOptions> triageOptions) : ITechnicianOperationsService
+    IOptions<TriageOptions> triageOptions,
+    NotificationWriter notifications) : ITechnicianOperationsService
 {
     public async Task<IReadOnlyList<WorkQueueItem>> GetAssignedWorkAsync(string technicianId, CancellationToken cancellationToken)
     {
@@ -108,6 +110,9 @@ public sealed class TechnicianOperationsService(
         string description = ValidateText(command.Description, "Completion description", 10, 2000);
         string notes = ValidateOptionalText(command.Notes, "Completion notes", 2000);
         issue.SubmitCompletion(workPerformed, description, notes, command.ActorId, clock.GetUtcNow());
+        notifications.Add(issue.CurrentAssigneeId, "VerificationPending", "Work submitted for verification", $"Maintenance issue {issue.Reference} is awaiting review.", issueId: issue.Id);
+        await notifications.ReportOwnersForIssueAsync(issue.Id, "WorkStatus", "Maintenance work update", $"Work for maintenance issue {issue.Reference} was submitted for verification.", cancellationToken);
+        await notifications.ReviewersAsync("VerificationPending", "Work awaiting verification", $"Maintenance issue {issue.Reference} is awaiting verification.", issue.Id, cancellationToken);
         await SaveAsync(cancellationToken);
     }
 
@@ -133,6 +138,10 @@ public sealed class TechnicianOperationsService(
             throw new WorkWorkflowException(exception.Message);
         }
 
+        string update = command.Outcome == CompletionVerificationOutcome.Approved ? "was approved" : "was returned for further work";
+        notifications.Add(issue.CurrentAssigneeId, "VerificationOutcome", "Verification outcome recorded", $"Your work on maintenance issue {issue.Reference} {update}.", issueId: issue.Id);
+        await notifications.ReportOwnersForIssueAsync(issue.Id, "WorkStatus", "Maintenance work update", $"Work for maintenance issue {issue.Reference} {update}.", cancellationToken);
+
         await SaveAsync(cancellationToken);
     }
 
@@ -146,6 +155,14 @@ public sealed class TechnicianOperationsService(
         catch (InvalidOperationException exception)
         {
             throw new WorkWorkflowException(exception.Message);
+        }
+
+        WorkActivity? latest = issue.WorkActivities.LastOrDefault();
+        if (latest?.Type is WorkActivityType.WorkBlocked or WorkActivityType.WorkResumed)
+        {
+            string state = latest.Type == WorkActivityType.WorkBlocked ? "blocked" : "resumed";
+            await notifications.ReportOwnersForIssueAsync(issue.Id, "WorkStatus", "Maintenance work update", $"Work for maintenance issue {issue.Reference} was {state}.", cancellationToken);
+            await notifications.ReviewersAsync("WorkStatus", "Maintenance work update", $"Maintenance issue {issue.Reference} was {state}.", issue.Id, cancellationToken);
         }
 
         await SaveAsync(cancellationToken);

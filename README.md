@@ -99,6 +99,10 @@ Review generated migration SQL and deployment practices before applying migratio
 
 More detail: [security](docs/security/baseline.md), [deployment](docs/deployment/local-and-release.md), [API and integrations](docs/api/integrations.md).
 
+## M8 dashboard and notifications
+
+The authenticated workspace shows live role-filtered summaries: reviewers see operational issue counts and recent issues, technicians see issues assigned to their account, and users see only their own submitted reports. The in-app notification inbox records review, linking, assignment, blocked/resumed work, completion submission, and verification events for relevant recipients. Inbox read actions are recipient-scoped. No email or SMS delivery is configured. See [M8 implementation and evidence](docs/milestones/M8-notifications-dashboard.md).
+
 ## Testing and CI
 
 `CampusFix.UnitTests` covers reference shape/collision resistance, report/status history and M7 domain workflow invariants. `CampusFix.IntegrationTests` covers reporting, triage and technician workflows, including role authorization, assignment isolation, concurrency, completion verification and antiforgery. Run `dotnet test CampusFix.sln`. SQLite tests provide repeatable application-level persistence coverage; SQL Server compatibility requires a separate SQL Server migration/workflow verification.

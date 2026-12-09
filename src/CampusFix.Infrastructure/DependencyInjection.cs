@@ -1,3 +1,4 @@
+using CampusFix.Application.Notifications;
 using CampusFix.Application.Reporting;
 using CampusFix.Application.Triage;
 using CampusFix.Infrastructure.Identity;
@@ -54,6 +55,8 @@ public static class DependencyInjection
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<ITriageService, TriageService>();
         services.AddScoped<ITechnicianOperationsService, TechnicianOperationsService>();
+        services.AddScoped<IWorkspaceService, WorkspaceService>();
+        services.AddScoped<NotificationWriter>();
 
         return services;
     }
