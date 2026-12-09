@@ -1,12 +1,14 @@
 using System.Net;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace CampusFix.IntegrationTests;
 
-public sealed class FoundationEndpointsTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class FoundationEndpointsTests(FoundationWebApplicationFactory factory)
+    : IClassFixture<FoundationWebApplicationFactory>
 {
     private readonly HttpClient _client = factory.WithWebHostBuilder(builder =>
         builder.UseEnvironment(Environments.Production)).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
@@ -79,5 +81,14 @@ public sealed class FoundationEndpointsTests(WebApplicationFactory<Program> fact
         using HttpResponseMessage response = await _client.PostAsync("/Account/Login", content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+}
+
+public sealed class FoundationWebApplicationFactory : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureServices(services =>
+            services.AddDataProtection().UseEphemeralDataProtectionProvider());
     }
 }

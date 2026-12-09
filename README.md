@@ -4,7 +4,7 @@ CampusFix is a browser-based platform being developed to bring university infras
 
 ## The problem and proposed direction
 
-Infrastructure concerns can arrive through disconnected channels, be difficult to track, and leave reporters and maintenance teams with limited shared visibility. CampusFix is intended to support a structured path for reporting, reviewing, prioritising, assigning, tracking and resolving maintenance work. Institutional roles, service expectations, data responsibilities and integrations must be confirmed before those workflows are implemented.
+Infrastructure concerns can arrive through disconnected channels, be difficult to track, and leave reporters and maintenance teams with limited shared visibility. CampusFix is a development prototype for reporting, reviewing, prioritising, assigning and tracking maintenance work. Institutional roles, service expectations, data responsibilities and integrations must be confirmed before operational use.
 
 ## Technology
 
@@ -40,7 +40,7 @@ docs/
 - Visual Studio 2022 or another .NET-capable editor
 - SQL Server only when database-backed features or migrations are needed
 
-The application does not connect to SQL Server during startup. `/health` and the MVC entry experience can run without a database service. `sqlcmd` and the LocalDB utility are installed in the checked environment, but LocalDB instance discovery failed because this runtime could not read its instance registry settings; access to the Windows service manager was also denied. A working SQL Server instance and connection could not be confirmed. The development configuration targets LocalDB as a convenient option where it is installed, but LocalDB is not assumed to exist.
+The application does not connect to SQL Server during startup. `/health` and the MVC entry experience can run without a database service. The development configuration targets LocalDB as a convenient option where it is installed, but LocalDB is not assumed to exist. M7 migration and targeted workflow verification used the isolated SQL Server Express databases documented in [the M7 preview record](docs/M7-browser-preview.md); this is not production database verification.
 
 ## Local setup
 
@@ -55,9 +55,9 @@ dotnet run --project src/CampusFix.Web/CampusFix.Web.csproj
 
 Open the local URL printed by ASP.NET Core. The HTTP and HTTPS launch profiles are in `src/CampusFix.Web/Properties/launchSettings.json`.
 
-### M5 reporting preview
+### Reporting, triage and technician preview
 
-M5 adds local ASP.NET Core Identity sign-in, authenticated fault submission, private report history and detail pages. In Development, create a local account at `/Account/Register`; registration is not enabled outside Development and is not DUT authentication. The report form uses clearly labelled synthetic campus/location/category records. They are not a verified or approved DUT directory.
+M5 adds local ASP.NET Core Identity sign-in, authenticated fault submission, private report history and detail pages. M6 adds a protected reviewer queue, human review, transparent related-report suggestions, explicit maintenance issue links, priority and auditable assignment/reassignment. M7 adds a role-aware workspace, assigned-technician operations, append-only work activity, blocked/resumed workflow, completion submission and reviewer verification. In Development, create a local account at `/Account/Register`; registration is not enabled outside Development and is not DUT authentication. Registration never grants operational roles. The report form uses clearly labelled synthetic campus/location/category records. They are not a verified or approved DUT directory.
 
 Configure a local SQL Server connection using User Secrets as described below. Apply schema changes and initialise synthetic reference data from the repository root:
 
@@ -66,7 +66,7 @@ dotnet ef database update --project src/CampusFix.Infrastructure --startup-proje
 dotnet run --project src/CampusFix.Web -- --seed-development-data
 ```
 
-The seed command is Development-only, idempotent and creates no sample reports or accounts. No runtime development accounts or credentials are seeded or committed; automated tests use ephemeral test-only accounts. Sign up locally in the browser. A working SQL Server connection is required for migration and seed commands, and for report operations.
+The reference-data seed is Development-only and idempotent. A separate explicit Development-only `--seed-development-demo-data` command creates synthetic preview records and the four demo accounts documented in [M7 browser preview](docs/M7-browser-preview.md). Its fixed local password is disposable and must never be used outside local development. These accounts are not production defaults. A working SQL Server connection is required for migration and seed commands and database-backed operations. See [M6 triage](docs/milestones/M6-triage.md), [M7 technician operations](docs/milestones/M7-technician-operations.md) and [preview guide](docs/M7-browser-preview.md).
 
 ### SQL Server configuration
 
@@ -78,7 +78,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVE
 
 For SQL authentication, place the username and password only in user secrets or a deployment secret store. Do not put real credentials in `appsettings*.json` or source control. Production deployments must use a trusted SQL Server TLS certificate and configure `AllowedHosts` for their actual host names.
 
-M5 includes EF migrations for Identity and reporting tables. Install the EF CLI tool matching the repository's EF Core 9 package version to create or inspect later migrations:
+EF migrations include Identity, reporting and triage tables. Install the EF CLI tool matching the repository's EF Core 9 package version to create or inspect later migrations:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 9.0.23
@@ -99,15 +99,19 @@ Review generated migration SQL and deployment practices before applying migratio
 
 More detail: [security](docs/security/baseline.md), [deployment](docs/deployment/local-and-release.md), [API and integrations](docs/api/integrations.md).
 
+## M8 dashboard and notifications
+
+The authenticated workspace shows live role-filtered summaries: reviewers see operational issue counts and recent issues, technicians see issues assigned to their account, and users see only their own submitted reports. The in-app notification inbox records review, linking, assignment, blocked/resumed work, completion submission, and verification events for relevant recipients. Inbox read actions are recipient-scoped. No email or SMS delivery is configured. See [M8 implementation and evidence](docs/milestones/M8-notifications-dashboard.md).
+
 ## Testing and CI
 
-`CampusFix.UnitTests` covers report references, initial status history, persistence, uniqueness, UTC handling, catalogue enforcement and owner scoping using SQLite. `CampusFix.IntegrationTests` exercises health, responsive entry page, security headers, authentication, antiforgery, report submission, confirmation, own-report access and cross-user denial. Run `dotnet test CampusFix.sln`. SQLite tests provide repeatable application-level persistence coverage; SQL Server-specific schema application still requires an available SQL Server.
+`CampusFix.UnitTests` covers reference shape/collision resistance, report/status history and M7 domain workflow invariants. `CampusFix.IntegrationTests` covers reporting, triage and technician workflows, including role authorization, assignment isolation, concurrency, completion verification and antiforgery. Run `dotnet test CampusFix.sln`. SQLite tests provide repeatable application-level persistence coverage; SQL Server compatibility requires a separate SQL Server migration/workflow verification.
 
-`.github/workflows/ci.yml` restores, builds and tests on pushes to `main` and feature branches and on pull requests to `main`. GitHub Actions availability and included minutes depend on repository visibility and account plan; check current [GitHub Actions billing guidance](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for private-repository usage.
+`.github/workflows/ci.yml` restores, builds and tests on pushes to `main` and feature branches and on pull requests targeting `main` or a feature branch (for stacked milestone reviews).
 
 ## GitHub workflow
 
-Use `main` as the integration branch and create a focused feature branch, for example `feature/technical-foundation`. Review with:
+Use focused feature branches. M7 is stacked on `feature/m6-triage` because M6 PR #5 remains unmerged. Review the M7 branch and linked pull request before integration. For local changes, review with:
 
 ```powershell
 git status --short --branch
@@ -115,15 +119,15 @@ git diff --check
 git diff
 ```
 
-Stage, commit and push only after reviewing the changes. Open a Pull Request, inspect its diff and CI results, then merge according to the repository's branch protection and review settings. No commit, push or remote repository operation was performed as part of this work.
+Stage, commit and push only after reviewing the changes. Open a pull request, inspect its diff and CI results, then merge according to the repository's branch protection and review settings. M7 changes are delivered through the M7 feature branch and its pull request; no milestone branch is merged automatically.
 
 ## Current development status
 
-M5 implements fault reporting, local development accounts, report ownership, status history, reference/catalog data and SQL Server migrations. Maintenance triage, work-item grouping, external identity, APIs, file storage, email delivery and operational dashboards are not implemented.
+M5 reporting, M6 triage and the M7 technician operations prototype are implemented on their milestone branches for review. `MaintenanceIssue` remains distinct from reporter-submitted `FaultReport` and can link multiple reports. M7 records technician activity and completion review; it does not add team management, external identity, secure evidence file storage, email delivery or management analytics.
 
 ## Known limitations
 
-- SQL Server Express migration and reporting verification passed on the isolated `CampusFix_M5_Verification` development database. The automated relational suite uses SQLite and is reported separately. The native browser UI and responsive walkthrough remain outstanding; see [M5 verification evidence](docs/milestones/M5-reporting-mvp.md).
+- M5 SQL Server reporting verification passed on `CampusFix_M5_Verification`; M5 browser visual evidence remains carried forward. M7 SQL Server migration and targeted workflow evidence, actual Edge walkthrough and responsive-coverage limitation are recorded in [M7 browser preview](docs/M7-browser-preview.md). The broader M7 SQL Server suite exposed an M5 empty-database test assumption; see the [M7 milestone record](docs/milestones/M7-technician-operations.md).
 - Attachments are deferred because no private file storage, scanning or retrieval boundary exists. No upload endpoint is exposed.
 - The first privacy notice is an implementation-stage statement, not an institutionally approved privacy policy.
 - Hosting, backups, monitoring, identity, authorisation, retention and incident response need deployment-specific decisions before operational use.

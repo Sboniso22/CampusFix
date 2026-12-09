@@ -1,0 +1,47 @@
+@model CampusFix.Application.Notifications.DashboardData
+@{
+    ViewData["Title"] = "Workspace";
+}
+<section class="page-section dashboard-page">
+    <div class="container site-container">
+        <div class="dashboard-welcome"><div><p class="eyebrow">CampusFix workspace</p><h1>Welcome back.</h1><p class="page-lede">A current view of the work connected to your account.</p></div><div class="dashboard-actions"><a class="button-secondary" asp-controller="Home" asp-action="Notifications">View notifications</a><a class="button-primary" asp-controller="Reports" asp-action="Create">＋ Report a fault</a></div></div>
+        @if (Model.OpenIssues.HasValue)
+        {
+            <h2 class="section-title">Operations overview</h2>
+            <div class="metric-grid">
+                <article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▦</span><div><p>Open issues</p><strong>@Model.OpenIssues</strong></div></article>
+                <article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Awaiting review</p><strong>@Model.AwaitingReview</strong></div></article>
+                <article class="metric-card"><span class="metric-icon metric-teal" aria-hidden="true">＋</span><div><p>Awaiting assignment</p><strong>@Model.AwaitingAssignment</strong></div></article>
+                <article class="metric-card"><span class="metric-icon metric-purple" aria-hidden="true">Ⅱ</span><div><p>Blocked</p><strong>@Model.BlockedIssues</strong></div></article>
+                <article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Awaiting verification</p><strong>@Model.AwaitingVerification</strong></div></article>
+            </div>
+            <h2 class="section-title">Recently updated issues</h2>
+            @if (Model.RecentIssues.Count == 0) { <p class="context-note">No maintenance issues have been created yet.</p> }
+            else
+            {
+                <div class="table-responsive data-table-wrap"><table class="table align-middle data-table"><thead><tr><th>Issue</th><th>Status</th><th>Priority</th><th>Assigned to</th><th>Updated</th><th></th></tr></thead><tbody>
+                @foreach (var issue in Model.RecentIssues) { <tr><td><strong>@issue.Reference</strong><br />@issue.Title</td><td>@issue.Status</td><td>@issue.Priority</td><td>@(issue.Assignee ?? "Unassigned")</td><td><time datetime="@issue.UpdatedAtUtc.ToString("O")">@issue.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</time></td><td><a asp-controller="Triage" asp-action="Issue" asp-route-id="@issue.Id">Open</a></td></tr> }
+                </tbody></table></div>
+            }
+        }
+        @if (User.IsInRole("Technician"))
+        {
+            <h2 class="section-title">My assigned work</h2>
+            @if (Model.TechnicianWork.Count == 0) { <p class="context-note">There is no work assigned to your account.</p> }
+            else { <div class="row g-3">@foreach (var issue in Model.TechnicianWork) { <div class="col-md-6 col-xl-4"><article class="card h-100"><div class="card-body"><p class="eyebrow">@issue.Reference · @issue.Status</p><h3 class="h5">@issue.Title</h3><p>Priority: @issue.Priority</p><a class="button-secondary" asp-controller="TechnicianWork" asp-action="Details" asp-route-id="@issue.Id">Open work</a></div></article></div> }</div> }
+        }
+        @if (User.IsInRole("Technician"))
+        {
+            <div class="metric-grid compact-metrics"><article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▤</span><div><p>Assigned to me</p><strong>@Model.TechnicianWork.Count</strong></div></article><article class="metric-card"><span class="metric-icon metric-teal" aria-hidden="true">▶</span><div><p>In progress</p><strong>@Model.TechnicianWork.Count(issue => issue.Status == "InProgress")</strong></div></article><article class="metric-card"><span class="metric-icon metric-purple" aria-hidden="true">Ⅱ</span><div><p>Blocked</p><strong>@Model.TechnicianWork.Count(issue => issue.Status == "Blocked")</strong></div></article><article class="metric-card"><span class="metric-icon metric-amber" aria-hidden="true">◷</span><div><p>Awaiting verification</p><strong>@Model.TechnicianWork.Count(issue => issue.Status == "PendingVerification")</strong></div></article></div>
+        }
+        @if (!User.IsInRole("Technician") && !User.IsInRole("TriageReviewer") && !User.IsInRole("Administrator"))
+        {
+            <div class="metric-grid compact-metrics"><article class="metric-card"><span class="metric-icon metric-blue" aria-hidden="true">▤</span><div><p>My reports</p><strong>@Model.Reports.Count</strong></div></article><article class="metric-card"><span class="metric-icon metric-teal" aria-hidden="true">◷</span><div><p>In progress</p><strong>@Model.Reports.Count(report => report.Status.Contains("progress", StringComparison.OrdinalIgnoreCase))</strong></div></article><article class="metric-card"><span class="metric-icon metric-green" aria-hidden="true">✓</span><div><p>Resolved</p><strong>@Model.Reports.Count(report => report.Status.Contains("complete", StringComparison.OrdinalIgnoreCase) || report.Status.Contains("resolved", StringComparison.OrdinalIgnoreCase))</strong></div></article></div>
+        }
+        <h2 class="section-title">My reports</h2>
+        @if (Model.Reports.Count == 0) { <p class="context-note">You have not submitted a report yet. <a asp-controller="Reports" asp-action="Create">Report a fault</a>.</p> }
+        else { <div class="table-responsive data-table-wrap"><table class="table align-middle data-table"><thead><tr><th>Reference</th><th>Location</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>@foreach (var report in Model.Reports) { <tr><td><strong>@report.Reference</strong></td><td>@report.Location</td><td><span class="status-pill">@report.Status</span></td><td>@report.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td><td><a asp-controller="Reports" asp-action="Details" asp-route-id="@report.Id">Details</a></td></tr> }</tbody></table></div> }
+        <div class="d-flex flex-wrap gap-2 mt-4"><a class="button-primary" asp-controller="Reports" asp-action="Create">Report a fault</a><a class="button-secondary" asp-controller="Reports" asp-action="Mine">All my reports</a></div>
+        <p class="context-note mt-4">Development prototype. Synthetic locations and workflow data are not approved operational records.</p>
+    </div>
+</section>

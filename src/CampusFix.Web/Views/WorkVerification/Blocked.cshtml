@@ -1,0 +1,9 @@
+@model CampusFix.Web.Models.Operations.TechnicianQueueViewModel
+@{
+    ViewData["Title"] = "Blocked work";
+}
+<section class="page-section"><div class="container site-container">
+    <p class="eyebrow">Maintenance coordination</p><h1>Blocked work</h1><p class="page-lede">Current blocker reasons are visible to authorized reviewers and managers.</p>
+    @if (Model.Items.Count == 0) { <div class="empty-state"><h2>No blocked work</h2><p>Issues blocked by a technician will appear here.</p></div> }
+    else { <div class="table-responsive"><table class="table align-middle"><caption class="visually-hidden">Blocked maintenance issues</caption><thead><tr><th scope="col">Issue</th><th scope="col">Location</th><th scope="col">Priority</th><th scope="col">Current owner</th><th scope="col">Blocker reason</th></tr></thead><tbody>@foreach (var item in Model.Items) { <tr><td><strong>@item.Reference</strong><div>@item.Title</div></td><td>@item.Location</td><td>@item.PriorityLabel</td><td>@item.CurrentAssignee</td><td>@item.CurrentBlocker</td></tr> }</tbody></table></div> }
+</div></section>

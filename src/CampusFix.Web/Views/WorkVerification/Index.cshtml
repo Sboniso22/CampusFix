@@ -1,0 +1,10 @@
+@model CampusFix.Web.Models.Operations.VerificationQueueViewModel
+@{
+    ViewData["Title"] = "Verification queue";
+}
+<section class="page-section"><div class="container site-container">
+    <p class="eyebrow">Maintenance review</p><h1>Completion verification</h1><p class="page-lede">Review technician-submitted work before it is marked complete.</p>
+    @if (TempData["WorkMessage"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+    @if (Model.Items.Count == 0) { <div class="empty-state"><h2>Nothing awaiting verification</h2><p>New completion submissions will appear here.</p></div> }
+    else { <div class="table-responsive"><table class="table align-middle"><caption class="visually-hidden">Completions awaiting verification</caption><thead><tr><th scope="col">Issue</th><th scope="col">Location</th><th scope="col">Category</th><th scope="col">Technician</th><th scope="col">Submitted</th><th scope="col"></th></tr></thead><tbody>@foreach (var item in Model.Items) { <tr><td><strong>@item.IssueReference</strong><div>@item.Title</div></td><td>@item.Location</td><td>@item.Category</td><td>@item.Technician</td><td><time datetime="@item.SubmittedAtUtc.ToString("O")">@item.SubmittedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</time></td><td><a class="button-secondary" asp-action="Details" asp-route-id="@item.IssueId">Review completion</a></td></tr> }</tbody></table></div> }
+</div></section>

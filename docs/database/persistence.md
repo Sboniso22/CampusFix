@@ -29,6 +29,18 @@ The `M5ReportingMvp` migration is in Infrastructure. Generate future migrations 
 
 Development reference data uses synthetic names and `IsDevelopmentSample`; it is added by `--seed-development-data` only in the Development environment. No sample reports or test accounts are seeded.
 
+## M6 triage lifecycle
+
+`MaintenanceIssue` is a distinct operational work item and may have several explicit `MaintenanceIssueReportLink` records; a report can link to at most one issue. `TriageReview`, `IssuePriorityHistory` and `IssueAssignmentHistory` retain actor, reason and UTC time. `UnrelatedReportDecision` stores each normalized report pair once. Report and issue workflow entities use application-managed concurrency tokens. Foreign-key deletion is restrictive so ordinary deletes cannot erase audit history. Priority values remain configurable prototype values, not an approved taxonomy. Assignment supports individual Technician-role accounts; there is no team model.
+
+Migration `20261208202340_M6Triage` creates the M6 schema. SQL Server runtime verification and SQLite test results are reported separately in the M6 milestone and PR evidence.
+
+## M7 technician operations
+
+Migration `20261209115931_M7TechnicianOperations` adds `MaintenanceIssues.WorkStatus`, `WorkActivities`, `CompletionSubmissions` and `CompletionVerifications`. Each activity, submission and verification stores its server-derived actor and UTC `DateTimeOffset`; bounded text lengths, issue/user foreign keys, issue/time indexes, restrictive delete behaviour and one verification per completion are configured. A workflow action updates the existing issue concurrency token in the same `SaveChangesAsync` as its audit entries; concurrent stale writes fail rather than silently overwriting state. No uploaded evidence files are accepted; secure attachment storage remains deferred.
+
+The preview uses the isolated SQL Server database `CampusFix_M7_Preview`; its schema was applied and synthetic demo scenarios were seeded during M7. SQLite integration tests remain application-level coverage only. See [M7 implementation evidence](../milestones/M7-technician-operations.md) for distinct SQL Server and automated-test results.
+
 ## Proposed future model areas (not implemented)
 
 Requirements discovery may call for concepts covering infrastructure locations, reports, classification, status history, ownership/assignment, communications, attachments, identity references, and audit history. These are discussion topics only. Avoid denormalized status copies and broad personal-data duplication until operational reporting, retention, and access rules are agreed.
@@ -36,3 +48,6 @@ Requirements discovery may call for concepts covering infrastructure locations, 
 ## Database health
 
 The current `/health` endpoint is process health, not SQL health. A future readiness check should only be introduced with clear operational semantics, timeouts, access considerations and a decision about whether database outage should remove the app from traffic. Never include connection strings or exception details in health responses.
+# M8 notifications
+
+`InAppNotifications` stores recipient-specific event summaries, optional report/issue references, and UTC creation/read times. Recipient, report, and issue foreign keys use restrictive deletion; a recipient/read/created index supports the inbox and unread count. M8 migration: `20261209153509_M8Notifications`.

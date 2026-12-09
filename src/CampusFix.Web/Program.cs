@@ -1,4 +1,5 @@
 using CampusFix.Application;
+using CampusFix.Application.Triage;
 using CampusFix.Infrastructure;
 using CampusFix.Infrastructure.Identity;
 using CampusFix.Infrastructure.Reporting;
@@ -20,8 +21,13 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.Configure<TriageOptions>(builder.Configuration.GetSection(TriageOptions.SectionName));
 builder.Services.AddHealthChecks();
-builder.Services.AddAuthorization(options => options.AddPolicy("OperationalAdministrator", policy => policy.RequireRole("Administrator")));
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("OperationalAdministrator", policy => policy.RequireRole(TriageRoles.Administrator));
+    options.AddPolicy(TriageRoles.ReviewerPolicy, policy => policy.RequireRole(TriageRoles.Reviewer, TriageRoles.Administrator));
+});
 
 var app = builder.Build();
 
@@ -71,6 +77,13 @@ if (args.Contains("--seed-development-data", StringComparer.Ordinal))
 {
     if (!app.Environment.IsDevelopment()) throw new InvalidOperationException("Development seed data can only be initialized in the Development environment.");
     await DevelopmentSeed.ApplyAsync(app.Services);
+    return;
+}
+
+if (args.Contains("--seed-development-demo-data", StringComparer.Ordinal))
+{
+    if (!app.Environment.IsDevelopment()) throw new InvalidOperationException("Development demo accounts and data can only be initialized in the Development environment.");
+    await DevelopmentDemoSeed.ApplyAsync(app.Services);
     return;
 }
 

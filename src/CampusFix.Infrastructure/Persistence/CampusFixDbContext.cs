@@ -16,6 +16,16 @@ public sealed class CampusFixDbContext(
     public DbSet<FaultCategory> FaultCategories => Set<FaultCategory>();
     public DbSet<FaultReport> FaultReports => Set<FaultReport>();
     public DbSet<ReportStatusHistory> ReportStatusHistory => Set<ReportStatusHistory>();
+    public DbSet<MaintenanceIssue> MaintenanceIssues => Set<MaintenanceIssue>();
+    public DbSet<TriageReview> TriageReviews => Set<TriageReview>();
+    public DbSet<MaintenanceIssueReportLink> MaintenanceIssueReportLinks => Set<MaintenanceIssueReportLink>();
+    public DbSet<UnrelatedReportDecision> UnrelatedReportDecisions => Set<UnrelatedReportDecision>();
+    public DbSet<IssueAssignmentHistory> IssueAssignmentHistory => Set<IssueAssignmentHistory>();
+    public DbSet<IssuePriorityHistory> IssuePriorityHistory => Set<IssuePriorityHistory>();
+    public DbSet<WorkActivity> WorkActivities => Set<WorkActivity>();
+    public DbSet<CompletionSubmission> CompletionSubmissions => Set<CompletionSubmission>();
+    public DbSet<CompletionVerification> CompletionVerifications => Set<CompletionVerification>();
+    public DbSet<InAppNotification> InAppNotifications => Set<InAppNotification>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {

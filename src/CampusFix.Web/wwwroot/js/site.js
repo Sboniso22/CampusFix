@@ -14,3 +14,23 @@ if (navigationToggle && primaryNavigation) {
         primaryNavigation.classList.toggle('is-open', !isExpanded);
     });
 }
+
+const mobileNavigationToggle = document.querySelector('.mobile-nav-toggle');
+const appSidebar = document.querySelector('#appSidebar');
+const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
+
+function setSidebarOpen(isOpen) {
+    if (!mobileNavigationToggle || !appSidebar) return;
+    appSidebar.classList.toggle('is-open', isOpen);
+    document.body.classList.toggle('nav-open', isOpen);
+    mobileNavigationToggle.setAttribute('aria-expanded', String(isOpen));
+    mobileNavigationToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+}
+
+mobileNavigationToggle?.addEventListener('click', () => {
+    setSidebarOpen(mobileNavigationToggle.getAttribute('aria-expanded') !== 'true');
+});
+sidebarBackdrop?.addEventListener('click', () => setSidebarOpen(false));
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setSidebarOpen(false);
+});

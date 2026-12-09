@@ -1,0 +1,53 @@
+@model CampusFix.Web.Models.Operations.TechnicianDetailsViewModel
+@{
+    ViewData["Title"] = $"Work {Model.Item.Reference}";
+}
+<section class="page-section">
+    <div class="container site-container">
+        <a asp-action="Index">← My assigned work</a>
+        <p class="eyebrow mt-4">Technician workspace · @Model.Item.Reference</p>
+        <h1>@Model.Item.Title</h1>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        @if (TempData["WorkMessage"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+        @if (Model.Item.Completions.OrderByDescending(item => item.SubmittedAtUtc).FirstOrDefault() is { VerificationOutcome: "ReturnedForWork" } returned) { <div class="alert alert-warning" role="alert"><strong>Further work requested:</strong> @returned.VerificationComments</div> }
+        <div class="row g-4 mt-1">
+            <div class="col-lg-7">
+                <article class="card h-100"><div class="card-body">
+                    <h2 class="h4">Work details</h2>
+                    <dl class="row"><dt class="col-sm-4">Status</dt><dd class="col-sm-8"><span class="status-pill">@Model.Item.Status</span></dd><dt class="col-sm-4">Location</dt><dd class="col-sm-8">@Model.Item.Location</dd><dt class="col-sm-4">Category</dt><dd class="col-sm-8">@Model.Item.Category</dd><dt class="col-sm-4">Priority</dt><dd class="col-sm-8">@Model.Item.PriorityLabel</dd><dt class="col-sm-4">Current owner</dt><dd class="col-sm-8">@Model.Item.CurrentAssignee</dd></dl>
+                    <h3 class="h5 mt-4">Original report summary</h3><p>@Model.Item.Description</p>
+                    @if (Model.Item.CurrentBlocker is not null) { <div class="alert alert-warning"><strong>Blocked:</strong> @Model.Item.CurrentBlocker</div> }
+                </div></article>
+            </div>
+            <div class="col-lg-5">
+                <article class="card"><div class="card-body">
+                    <h2 class="h4">Update work</h2>
+                    @if (Model.Item.Status == "Assigned")
+                    {
+                        <form asp-action="Start" method="post"><input type="hidden" name="issueId" value="@Model.Item.IssueId" /><button class="button-primary" type="submit">Start work</button></form>
+                    }
+                    @if (Model.Item.Status == "InProgress")
+                    {
+                        <form asp-action="Progress" method="post" class="mb-4"><input type="hidden" name="IssueId" value="@Model.Item.IssueId" /><label asp-for="Action.Details" class="form-label">Progress update</label><textarea asp-for="Action.Details" class="form-control" rows="3"></textarea><span asp-validation-for="Action.Details" class="text-danger"></span><button class="button-secondary mt-2" type="submit">Record progress</button></form>
+                        <form asp-action="Block" method="post" class="mb-4"><input type="hidden" name="IssueId" value="@Model.Item.IssueId" /><label class="form-label" for="blockReason">Blocker reason <span class="text-danger">(required)</span></label><textarea id="blockReason" name="Details" class="form-control" rows="3" required minlength="5" maxlength="2000"></textarea><button class="button-secondary mt-2" type="submit">Mark work blocked</button></form>
+                        <form asp-action="SubmitCompletion" method="post"><input type="hidden" name="IssueId" value="@Model.Item.IssueId" /><h3 class="h5">Submit for verification</h3><label asp-for="Completion.WorkPerformed" class="form-label">Work performed</label><textarea asp-for="Completion.WorkPerformed" class="form-control" rows="2"></textarea><span asp-validation-for="Completion.WorkPerformed" class="text-danger"></span><label asp-for="Completion.Description" class="form-label mt-2">Completion description</label><textarea asp-for="Completion.Description" class="form-control" rows="3"></textarea><span asp-validation-for="Completion.Description" class="text-danger"></span><label asp-for="Completion.Notes" class="form-label mt-2">Additional notes (optional)</label><textarea asp-for="Completion.Notes" class="form-control" rows="2"></textarea><button class="button-primary mt-3" type="submit">Submit completion</button><p class="small mt-2">A reviewer must verify this submission before the issue is marked complete.</p></form>
+                    }
+                    @if (Model.Item.Status == "Blocked")
+                    {
+                        <form asp-action="Resume" method="post"><input type="hidden" name="IssueId" value="@Model.Item.IssueId" /><label class="form-label" for="resumeDetails">Resolution of blocker</label><textarea id="resumeDetails" name="Details" class="form-control" rows="3" required minlength="5" maxlength="2000"></textarea><button class="button-primary mt-2" type="submit">Resume work</button></form>
+                    }
+                    @if (Model.Item.Status == "PendingVerification") { <div class="alert alert-info">This work is awaiting reviewer verification.</div> }
+                    @if (Model.Item.Status == "Completed") { <div class="alert alert-success">This work has been verified as complete.</div> }
+                </div></article>
+            </div>
+        </div>
+        <section class="mt-5"><h2>Work activity</h2>
+            @if (Model.Item.Activities.Count == 0) { <p>No activities have been recorded yet.</p> }
+            else { <ol class="list-group list-group-flush">@foreach (var activity in Model.Item.Activities) { <li class="list-group-item"><strong>@activity.Type</strong> · @activity.Actor · <time datetime="@activity.OccurredAtUtc.ToString("O")">@activity.OccurredAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</time><p class="mb-0">@activity.Details</p></li> }</ol> }
+        </section>
+        @if (Model.Item.Completions.Count > 0)
+        {
+            <section class="mt-5"><h2>Completion history</h2>@foreach (var completion in Model.Item.Completions) { <article class="card mb-3"><div class="card-body"><h3 class="h5">Submission · @completion.SubmittedBy · @completion.SubmittedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</h3><p><strong>Work performed:</strong> @completion.WorkPerformed</p><p><strong>Completion:</strong> @completion.Description</p>@if (!string.IsNullOrWhiteSpace(completion.Notes)) { <p><strong>Notes:</strong> @completion.Notes</p> }@if (completion.VerificationOutcome is not null) { <p><strong>@completion.VerificationOutcome</strong> by @completion.VerifiedBy: @completion.VerificationComments</p> }</div></article> }</section>
+        }
+    </div>
+</section>
